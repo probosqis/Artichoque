@@ -29,6 +29,7 @@ kotlin {
 
    sourceSets {
       commonMain.dependencies {
+         implementation(libs.kotlinx.io)
       }
 
       commonTest.dependencies {
