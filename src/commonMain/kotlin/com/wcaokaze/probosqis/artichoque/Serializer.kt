@@ -16,6 +16,8 @@
 
 package com.wcaokaze.probosqis.artichoque
 
-internal fun serialize(value: Any?): ByteArray {
+import kotlinx.io.Sink
+
+internal fun serialize(value: Any?, into: Sink) {
    TODO()
 }
