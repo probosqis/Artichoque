@@ -18,6 +18,7 @@ package com.wcaokaze.probosqis.artichoque
 
 import kotlinx.io.Buffer
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 class DeserializerTest {
@@ -27,5 +28,21 @@ class DeserializerTest {
       buffer.writeByte(0x00)
 
       assertNull(deserialize(buffer))
+   }
+
+   @Test
+   fun deserializer_true() {
+      val buffer = Buffer()
+      buffer.writeByte(0x01)
+
+      assertEquals(true, deserialize(buffer))
+   }
+
+   @Test
+   fun deserializer_false() {
+      val buffer = Buffer()
+      buffer.writeByte(0x02)
+
+      assertEquals(false, deserialize(buffer))
    }
 }

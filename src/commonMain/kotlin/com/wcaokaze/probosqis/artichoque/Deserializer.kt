@@ -22,6 +22,8 @@ internal fun deserialize(source: Source): Any? {
    val tag = source.readByte().toInt()
    when (tag) {
       0x00 -> return null
+      0x01 -> return true
+      0x02 -> return false
       else -> TODO()
    }
 }

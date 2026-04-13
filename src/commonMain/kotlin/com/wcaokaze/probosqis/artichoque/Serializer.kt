@@ -23,6 +23,12 @@ internal fun serialize(value: Any?, into: Sink) {
       null -> {
          into.writeByte(0x00)
       }
+      true -> {
+         into.writeByte(0x01)
+      }
+      false -> {
+         into.writeByte(0x02)
+      }
       else -> TODO()
    }
 }

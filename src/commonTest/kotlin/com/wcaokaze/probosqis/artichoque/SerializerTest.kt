@@ -32,4 +32,26 @@ class SerializerTest {
          buffer.readByteArray()
       )
    }
+
+   @Test
+   fun serialize_true() {
+      val buffer = Buffer()
+      serialize(true, buffer)
+
+      assertContentEquals(
+         byteArrayOf(0x01),
+         buffer.readByteArray()
+      )
+   }
+
+   @Test
+   fun serialize_false() {
+      val buffer = Buffer()
+      serialize(false, buffer)
+
+      assertContentEquals(
+         byteArrayOf(0x02),
+         buffer.readByteArray()
+      )
+   }
 }
