@@ -22,36 +22,28 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 
 class SerializerTest {
-   @Test
-   fun serialize_null() {
+   private fun assertSerializer(value: Any?, vararg expectedBytes: Byte) {
       val buffer = Buffer()
-      serialize(null, buffer)
+      serialize(value, buffer)
 
       assertContentEquals(
-         byteArrayOf(0x00),
+         expectedBytes,
          buffer.readByteArray()
       )
+   }
+
+   @Test
+   fun serialize_null() {
+      assertSerializer(null, 0x00)
    }
 
    @Test
    fun serialize_true() {
-      val buffer = Buffer()
-      serialize(true, buffer)
-
-      assertContentEquals(
-         byteArrayOf(0x01),
-         buffer.readByteArray()
-      )
+      assertSerializer(true, 0x01)
    }
 
    @Test
    fun serialize_false() {
-      val buffer = Buffer()
-      serialize(false, buffer)
-
-      assertContentEquals(
-         byteArrayOf(0x02),
-         buffer.readByteArray()
-      )
+      assertSerializer(false, 0x02)
    }
 }

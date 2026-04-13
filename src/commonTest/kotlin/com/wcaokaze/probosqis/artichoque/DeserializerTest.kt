@@ -19,30 +19,30 @@ package com.wcaokaze.probosqis.artichoque
 import kotlinx.io.Buffer
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 
 class DeserializerTest {
+   private fun assertDeserializer(expected: Any?, vararg serializedBytes: Byte) {
+      val buffer = Buffer()
+      for (b in serializedBytes) {
+         buffer.writeByte(b)
+      }
+
+      val actual = deserialize(buffer)
+      assertEquals(expected, actual)
+   }
+
    @Test
    fun deserializer_null() {
-      val buffer = Buffer()
-      buffer.writeByte(0x00)
-
-      assertNull(deserialize(buffer))
+      assertDeserializer(null, 0x00)
    }
 
    @Test
    fun deserializer_true() {
-      val buffer = Buffer()
-      buffer.writeByte(0x01)
-
-      assertEquals(true, deserialize(buffer))
+      assertDeserializer(true, 0x01)
    }
 
    @Test
    fun deserializer_false() {
-      val buffer = Buffer()
-      buffer.writeByte(0x02)
-
-      assertEquals(false, deserialize(buffer))
+      assertDeserializer(false, 0x02)
    }
 }
