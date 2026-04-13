@@ -19,5 +19,9 @@ package com.wcaokaze.probosqis.artichoque
 import kotlinx.io.Source
 
 internal fun deserialize(source: Source): Any? {
-   TODO()
+   val tag = source.readByte().toInt()
+   when (tag) {
+      0x00 -> return null
+      else -> TODO()
+   }
 }

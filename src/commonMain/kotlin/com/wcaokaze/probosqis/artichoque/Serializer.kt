@@ -19,5 +19,10 @@ package com.wcaokaze.probosqis.artichoque
 import kotlinx.io.Sink
 
 internal fun serialize(value: Any?, into: Sink) {
-   TODO()
+   when (value) {
+      null -> {
+         into.writeByte(0x00)
+      }
+      else -> TODO()
+   }
 }

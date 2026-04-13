@@ -16,5 +16,16 @@
 
 package com.wcaokaze.probosqis.artichoque
 
+import kotlinx.io.Buffer
+import kotlin.test.Test
+import kotlin.test.assertNull
+
 class DeserializerTest {
+   @Test
+   fun deserializer_null() {
+      val buffer = Buffer()
+      buffer.writeByte(0x00)
+
+      assertNull(deserialize(buffer))
+   }
 }

@@ -16,5 +16,20 @@
 
 package com.wcaokaze.probosqis.artichoque
 
+import kotlinx.io.Buffer
+import kotlinx.io.readByteArray
+import kotlin.test.Test
+import kotlin.test.assertContentEquals
+
 class SerializerTest {
+   @Test
+   fun serialize_null() {
+      val buffer = Buffer()
+      serialize(null, buffer)
+
+      assertContentEquals(
+         byteArrayOf(0x00),
+         buffer.readByteArray()
+      )
+   }
 }
