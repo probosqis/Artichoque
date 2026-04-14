@@ -24,21 +24,23 @@ import kotlin.test.assertContentEquals
 class SerializerTest {
    @Test
    fun serialize() {
-      fun assertSerializer(value: Any?, vararg expectedBytes: Byte) {
+      fun assertSerializer(value: Any?, expectedBytes: String) {
          val buffer = Buffer()
          serialize(value, buffer)
 
-         assertContentEquals(
-            expectedBytes,
-            buffer.readByteArray()
-         )
+         val expectedByteArray = expectedBytes
+            .chunked(2)
+            .map { it.toInt(16).toByte() }
+            .toByteArray()
+
+         assertContentEquals(expectedByteArray, buffer.readByteArray())
       }
 
-      assertSerializer(null, 0x00)
-      assertSerializer(true, 0x01)
-      assertSerializer(false, 0x02)
-      assertSerializer((-1).toByte(), 0x03)
-      assertSerializer(0.toByte(), 0x04)
-      assertSerializer(1.toByte(), 0x05, 0x01)
+      assertSerializer(null, "00")
+      assertSerializer(true, "01")
+      assertSerializer(false, "02")
+      assertSerializer((-1).toByte(), "03")
+      assertSerializer(0.toByte(), "04")
+      assertSerializer(1.toByte(), "0501")
    }
 }

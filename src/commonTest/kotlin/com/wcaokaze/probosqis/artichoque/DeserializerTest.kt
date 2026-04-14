@@ -23,21 +23,22 @@ import kotlin.test.assertEquals
 class DeserializerTest {
    @Test
    fun deserializer() {
-      fun assertDeserializer(expected: Any?, vararg serializedBytes: Byte) {
+      fun assertDeserializer(expected: Any?, serializedBytes: String) {
          val buffer = Buffer()
-         for (b in serializedBytes) {
-            buffer.writeByte(b)
-         }
+         serializedBytes
+            .chunked(2)
+            .map { it.toInt(16).toByte() }
+            .forEach(buffer::writeByte)
 
          val actual = deserialize(buffer)
          assertEquals(expected, actual)
       }
 
-      assertDeserializer(null, 0x00)
-      assertDeserializer(true, 0x01)
-      assertDeserializer(false, 0x02)
-      assertDeserializer((-1).toByte(), 0x03)
-      assertDeserializer(0.toByte(), 0x04)
-      assertDeserializer(1.toByte(), 0x05, 0x01)
+      assertDeserializer(null, "00")
+      assertDeserializer(true, "01")
+      assertDeserializer(false, "02")
+      assertDeserializer((-1).toByte(), "03")
+      assertDeserializer(0.toByte(), "04")
+      assertDeserializer(1.toByte(), "0501")
    }
 }
