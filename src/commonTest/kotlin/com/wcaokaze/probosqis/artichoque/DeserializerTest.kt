@@ -21,43 +21,23 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class DeserializerTest {
-   private fun assertDeserializer(expected: Any?, vararg serializedBytes: Byte) {
-      val buffer = Buffer()
-      for (b in serializedBytes) {
-         buffer.writeByte(b)
+   @Test
+   fun deserializer() {
+      fun assertDeserializer(expected: Any?, vararg serializedBytes: Byte) {
+         val buffer = Buffer()
+         for (b in serializedBytes) {
+            buffer.writeByte(b)
+         }
+
+         val actual = deserialize(buffer)
+         assertEquals(expected, actual)
       }
 
-      val actual = deserialize(buffer)
-      assertEquals(expected, actual)
-   }
-
-   @Test
-   fun deserializer_null() {
       assertDeserializer(null, 0x00)
-   }
-
-   @Test
-   fun deserializer_true() {
       assertDeserializer(true, 0x01)
-   }
-
-   @Test
-   fun deserializer_false() {
       assertDeserializer(false, 0x02)
-   }
-
-   @Test
-   fun deserializer_byte_minus1() {
       assertDeserializer((-1).toByte(), 0x03)
-   }
-
-   @Test
-   fun deserializer_byte_0() {
       assertDeserializer(0.toByte(), 0x04)
-   }
-
-   @Test
-   fun deserializer_byte() {
       assertDeserializer(1.toByte(), 0x05, 0x01)
    }
 }
