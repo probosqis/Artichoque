@@ -45,4 +45,19 @@ class DeserializerTest {
    fun deserializer_false() {
       assertDeserializer(false, 0x02)
    }
+
+   @Test
+   fun deserializer_byte_minus1() {
+      assertDeserializer((-1).toByte(), 0x03)
+   }
+
+   @Test
+   fun deserializer_byte_0() {
+      assertDeserializer(0.toByte(), 0x04)
+   }
+
+   @Test
+   fun deserializer_byte() {
+      assertDeserializer(1.toByte(), 0x05, 0x01)
+   }
 }

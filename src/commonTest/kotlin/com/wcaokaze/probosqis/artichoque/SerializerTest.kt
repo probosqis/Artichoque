@@ -46,4 +46,19 @@ class SerializerTest {
    fun serialize_false() {
       assertSerializer(false, 0x02)
    }
+
+   @Test
+   fun serialize_byte_minus1() {
+      assertSerializer((-1).toByte(), 0x03)
+   }
+
+   @Test
+   fun serialize_byte_0() {
+      assertSerializer(0.toByte(), 0x04)
+   }
+
+   @Test
+   fun serialize_byte() {
+      assertSerializer(1.toByte(), 0x05, 0x01)
+   }
 }

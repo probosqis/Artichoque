@@ -29,6 +29,20 @@ internal fun serialize(value: Any?, into: Sink) {
       false -> {
          into.writeByte(0x02)
       }
+      is Byte -> {
+         when (value) {
+            (-1).toByte() -> {
+               into.writeByte(0x03)
+            }
+            0.toByte() -> {
+               into.writeByte(0x04)
+            }
+            else -> {
+               into.writeByte(0x05)
+               into.writeByte(value)
+            }
+         }
+      }
       else -> TODO()
    }
 }

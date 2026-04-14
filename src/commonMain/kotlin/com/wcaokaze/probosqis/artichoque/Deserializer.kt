@@ -24,6 +24,9 @@ internal fun deserialize(source: Source): Any? {
       0x00 -> return null
       0x01 -> return true
       0x02 -> return false
+      0x03 -> return (-1).toByte()
+      0x04 -> return 0.toByte()
+      0x05 -> return source.readByte()
       else -> TODO()
    }
 }
