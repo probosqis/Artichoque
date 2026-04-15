@@ -35,10 +35,25 @@ class DeserializerTest {
       }
 
       assertDeserializer(null, "00")
-      assertDeserializer(true, "01")
+
+      assertDeserializer(true,  "01")
       assertDeserializer(false, "02")
-      assertDeserializer((-1).toByte(), "03")
-      assertDeserializer(0.toByte(), "04")
-      assertDeserializer(1.toByte(), "0501")
+
+      assertDeserializer((-  1).toByte(), "03")
+      assertDeserializer((   0).toByte(), "04")
+      assertDeserializer((   1).toByte(), "0501")
+      assertDeserializer((-  2).toByte(), "05fe")
+      assertDeserializer((-128).toByte(), "0580")
+      assertDeserializer(( 127).toByte(), "057f")
+
+      assertDeserializer((     0).toShort(), "06")
+      assertDeserializer((     1).toShort(), "0701")
+      assertDeserializer((-    1).toShort(), "07ff")
+      assertDeserializer((   127).toShort(), "077f")
+      assertDeserializer((-  128).toShort(), "0780")
+      assertDeserializer((   128).toShort(), "080080")
+      assertDeserializer((-  129).toShort(), "08ff7f")
+      assertDeserializer(( 32767).toShort(), "087fff")
+      assertDeserializer((-32768).toShort(), "088000")
    }
 }

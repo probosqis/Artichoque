@@ -35,10 +35,25 @@ class SerializerTest {
       }
 
       assertSerializer(null, "00")
-      assertSerializer(true, "01")
+
+      assertSerializer(true,  "01")
       assertSerializer(false, "02")
-      assertSerializer((-1).toByte(), "03")
-      assertSerializer(0.toByte(), "04")
-      assertSerializer(1.toByte(), "0501")
+
+      assertSerializer((-  1).toByte(), "03")
+      assertSerializer((   0).toByte(), "04")
+      assertSerializer((   1).toByte(), "0501")
+      assertSerializer((-  2).toByte(), "05fe")
+      assertSerializer((-128).toByte(), "0580")
+      assertSerializer(( 127).toByte(), "057f")
+
+      assertSerializer((     0).toShort(), "06")
+      assertSerializer((     1).toShort(), "0701")
+      assertSerializer((-    1).toShort(), "07ff")
+      assertSerializer((   127).toShort(), "077f")
+      assertSerializer((-  128).toShort(), "0780")
+      assertSerializer((   128).toShort(), "080080")
+      assertSerializer((-  129).toShort(), "08ff7f")
+      assertSerializer(( 32767).toShort(), "087fff")
+      assertSerializer((-32768).toShort(), "088000")
    }
 }

@@ -43,6 +43,21 @@ internal fun serialize(value: Any?, into: Sink) {
             }
          }
       }
+      is Short -> {
+         when {
+            value == 0.toShort() -> {
+               into.writeByte(0x06)
+            }
+            value >= 0xff80.toShort() && value <= 0x007f.toShort() -> {
+               into.writeByte(0x07)
+               into.writeByte(value.toByte())
+            }
+            else -> {
+               into.writeByte(0x08)
+               into.writeShort(value)
+            }
+         }
+      }
       else -> TODO()
    }
 }
