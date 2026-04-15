@@ -19,7 +19,7 @@ package com.wcaokaze.probosqis.artichoque
 import kotlinx.io.Buffer
 import kotlinx.io.readByteArray
 import kotlin.test.Test
-import kotlin.test.assertContentEquals
+import kotlin.test.assertEquals
 
 class SerializerTest {
    @Test
@@ -28,12 +28,10 @@ class SerializerTest {
          val buffer = Buffer()
          serialize(value, buffer)
 
-         val expectedByteArray = expectedBytes
-            .chunked(2)
-            .map { it.toInt(16).toByte() }
-            .toByteArray()
-
-         assertContentEquals(expectedByteArray, buffer.readByteArray())
+         assertEquals(
+            expectedBytes,
+            buffer.readByteArray().toHexString()
+         )
       }
 
       assertSerializer(null, "00")
