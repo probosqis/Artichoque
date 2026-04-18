@@ -100,6 +100,59 @@ internal fun serialize(value: Any?, into: Sink) {
             }
          }
       }
+      is Long -> {
+         when {
+            value == -1L -> {
+               into.writeByte(0x14)
+            }
+            value == 0L -> {
+               into.writeByte(0x15)
+            }
+            value == 1L -> {
+               into.writeByte(0x16)
+            }
+            value == 2L -> {
+               into.writeByte(0x17)
+            }
+            value >= -128L && value <= 127L -> {
+               into.writeByte(0x18)
+               into.writeByte(value.toByte())
+            }
+            value >= -32768L && value <= 32767L -> {
+               into.writeByte(0x19)
+               into.writeShort(value.toShort())
+            }
+            value >= -8388608L && value <= 8388607L -> {
+               into.writeByte(0x1a)
+               into.writeByte((value shr 16).toByte())
+               into.writeShort(value.toShort())
+            }
+            value >= -2147483648L && value <= 2147483647L -> {
+               into.writeByte(0x1b)
+               into.writeInt(value.toInt())
+            }
+            value >= -549755813888L && value <= 549755813887L -> {
+               into.writeByte(0x1c)
+               into.writeByte((value shr 32).toByte())
+               into.writeInt(value.toInt())
+            }
+            value >= -140737488355328L && value <= 140737488355327L -> {
+               into.writeByte(0x1d)
+               into.writeShort((value shr 32).toShort())
+               into.writeInt(value.toInt())
+            }
+            value >= -36028797018963968L && value <= 36028797018963967L -> {
+               into.writeByte(0x1e)
+               into.writeByte((value shr 48).toByte())
+               into.writeShort((value shr 32).toShort())
+               into.writeInt(value.toInt())
+            }
+            else -> {
+               into.writeByte(0x1f)
+               into.writeLong(value)
+            }
+         }
+      }
       else -> TODO()
    }
 }

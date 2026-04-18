@@ -41,6 +41,20 @@ internal fun deserialize(source: Source): Any? {
       0x11 -> return source.readShort().toInt()
       0x12 -> return source.readByte().toInt() shl 16 or (source.readShort().toInt() and 0xffff)
       0x13 -> return source.readInt()
+      0x14 -> return -1L
+      0x15 -> return 0L
+      0x16 -> return 1L
+      0x17 -> return 2L
+      0x18 -> return source.readByte().toLong()
+      0x19 -> return source.readShort().toLong()
+      0x1a -> return source.readByte().toLong() shl 16 or (source.readShort().toLong() and 0xffff)
+      0x1b -> return source.readInt().toLong()
+      0x1c -> return source.readByte().toLong() shl 32 or (source.readInt().toLong() and 0xffffffff)
+      0x1d -> return source.readShort().toLong() shl 32 or (source.readInt().toLong() and 0xffffffff)
+      0x1e -> return (source.readByte().toLong() shl 48) or
+          (source.readShort().toLong() and 0xffff shl 32) or
+          (source.readInt().toLong() and 0xffffffff)
+      0x1f -> return source.readLong()
       else -> TODO()
    }
 }
