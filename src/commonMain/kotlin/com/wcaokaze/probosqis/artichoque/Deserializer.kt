@@ -17,6 +17,7 @@
 package com.wcaokaze.probosqis.artichoque
 
 import kotlinx.io.Source
+import kotlinx.io.readFloat
 
 internal fun deserialize(source: Source): Any? {
    val tag = source.readByte().toInt()
@@ -55,6 +56,10 @@ internal fun deserialize(source: Source): Any? {
           (source.readShort().toLong() and 0xffff shl 32) or
           (source.readInt().toLong() and 0xffffffff)
       0x1f -> return source.readLong()
+      0x20 -> return -1.0f
+      0x21 -> return 0.0f
+      0x22 -> return 1.0f
+      0x23 -> return source.readFloat()
       else -> TODO()
    }
 }

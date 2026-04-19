@@ -116,5 +116,12 @@ class SerializerTest {
       assertSerializer(-  36028797018963969L, "1fff7fffffffffffff")
       assertSerializer( 9223372036854775807L, "1f7fffffffffffffff")
       assertSerializer(       Long.MIN_VALUE, "1f8000000000000000")
+
+      assertSerializer(          -1.0f, "20")
+      assertSerializer(           0.0f, "21")
+      assertSerializer(           1.0f, "22")
+      assertSerializer(           2.0f, "2340000000")
+      assertSerializer(Float.MIN_VALUE, "2300000001")
+      assertSerializer(Float.MAX_VALUE, "237f7fffff")
    }
 }
