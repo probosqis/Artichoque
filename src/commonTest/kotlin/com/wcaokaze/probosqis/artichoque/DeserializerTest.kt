@@ -117,11 +117,12 @@ class DeserializerTest {
       assertDeserializer( 9223372036854775807L, "1f7fffffffffffffff")
       assertDeserializer(       Long.MIN_VALUE, "1f8000000000000000")
 
-      assertDeserializer(          -1.0f, "20")
-      assertDeserializer(           0.0f, "21")
-      assertDeserializer(           1.0f, "22")
-      assertDeserializer(           2.0f, "2340000000")
-      assertDeserializer(Float.MIN_VALUE, "2300000001")
-      assertDeserializer(Float.MAX_VALUE, "237f7fffff")
+      assertDeserializer(                  -1.0f, "20")
+      assertDeserializer(                   0.0f, "21")
+      assertDeserializer(                   1.0f, "22")
+      assertDeserializer(                   2.0f, "2340000000")
+      assertDeserializer(Float.        MIN_VALUE, "2300000001")
+      assertDeserializer(Float.        MAX_VALUE, "237f7fffff")
+      assertDeserializer(Float.POSITIVE_INFINITY, "237f800000")
    }
 }
