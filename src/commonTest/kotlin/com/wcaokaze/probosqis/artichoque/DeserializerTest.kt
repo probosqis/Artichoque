@@ -124,5 +124,13 @@ class DeserializerTest {
       assertDeserializer(Float.        MIN_VALUE, "2300000001")
       assertDeserializer(Float.        MAX_VALUE, "237f7fffff")
       assertDeserializer(Float.POSITIVE_INFINITY, "237f800000")
+
+      assertDeserializer(                    -1.0, "24")
+      assertDeserializer(                     0.0, "25")
+      assertDeserializer(                     1.0, "26")
+      assertDeserializer(                     2.0, "274000000000000000")
+      assertDeserializer(Double.        MIN_VALUE, "270000000000000001")
+      assertDeserializer(Double.        MAX_VALUE, "277fefffffffffffff")
+      assertDeserializer(Double.POSITIVE_INFINITY, "277ff0000000000000")
    }
 }

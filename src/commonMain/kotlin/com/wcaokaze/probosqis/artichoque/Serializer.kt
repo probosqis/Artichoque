@@ -17,6 +17,7 @@
 package com.wcaokaze.probosqis.artichoque
 
 import kotlinx.io.Sink
+import kotlinx.io.writeDouble
 import kotlinx.io.writeFloat
 
 internal fun serialize(value: Any?, into: Sink) {
@@ -155,19 +156,36 @@ internal fun serialize(value: Any?, into: Sink) {
          }
       }
       is Float -> {
-         when {
-            value == -1.0f -> {
+         when (value) {
+            -1.0f -> {
                into.writeByte(0x20)
             }
-            value == 0.0f -> {
+            0.0f -> {
                into.writeByte(0x21)
             }
-            value == 1.0f -> {
+            1.0f -> {
                into.writeByte(0x22)
             }
             else -> {
                into.writeByte(0x23)
                into.writeFloat(value)
+            }
+         }
+      }
+      is Double -> {
+         when (value) {
+            -1.0 -> {
+               into.writeByte(0x24)
+            }
+            0.0 -> {
+               into.writeByte(0x25)
+            }
+            1.0 -> {
+               into.writeByte(0x26)
+            }
+            else -> {
+               into.writeByte(0x27)
+               into.writeDouble(value)
             }
          }
       }

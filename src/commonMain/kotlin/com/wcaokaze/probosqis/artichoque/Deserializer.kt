@@ -17,6 +17,7 @@
 package com.wcaokaze.probosqis.artichoque
 
 import kotlinx.io.Source
+import kotlinx.io.readDouble
 import kotlinx.io.readFloat
 
 internal fun deserialize(source: Source): Any? {
@@ -60,6 +61,10 @@ internal fun deserialize(source: Source): Any? {
       0x21 -> return 0.0f
       0x22 -> return 1.0f
       0x23 -> return source.readFloat()
+      0x24 -> return -1.0
+      0x25 -> return 0.0
+      0x26 -> return 1.0
+      0x27 -> return source.readDouble()
       else -> TODO()
    }
 }
