@@ -65,6 +65,8 @@ internal fun deserialize(source: Source): Any? {
       0x25 -> return 0.0
       0x26 -> return 1.0
       0x27 -> return source.readDouble()
+      0x28 -> return source.readByte().toInt().and(0xff).toChar()
+      0x29 -> return source.readShort().toInt().and(0xffff).toChar()
       else -> TODO()
    }
 }

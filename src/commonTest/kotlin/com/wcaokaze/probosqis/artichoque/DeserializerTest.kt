@@ -132,5 +132,10 @@ class DeserializerTest {
       assertDeserializer(Double.        MIN_VALUE, "270000000000000001")
       assertDeserializer(Double.        MAX_VALUE, "277fefffffffffffff")
       assertDeserializer(Double.POSITIVE_INFINITY, "277ff0000000000000")
+
+      assertDeserializer('\u0000', "2800")
+      assertDeserializer('\u00ff', "28ff")
+      assertDeserializer('\u0100', "290100")
+      assertDeserializer('\uffff', "29ffff")
    }
 }

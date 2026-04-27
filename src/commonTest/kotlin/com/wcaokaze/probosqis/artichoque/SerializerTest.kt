@@ -132,5 +132,10 @@ class SerializerTest {
       assertSerializer(Double.        MIN_VALUE, "270000000000000001")
       assertSerializer(Double.        MAX_VALUE, "277fefffffffffffff")
       assertSerializer(Double.POSITIVE_INFINITY, "277ff0000000000000")
+
+      assertSerializer('\u0000', "2800")
+      assertSerializer('\u00ff', "28ff")
+      assertSerializer('\u0100', "290100")
+      assertSerializer('\uffff', "29ffff")
    }
 }

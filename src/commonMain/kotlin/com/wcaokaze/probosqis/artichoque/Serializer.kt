@@ -189,6 +189,18 @@ internal fun serialize(value: Any?, into: Sink) {
             }
          }
       }
+      is Char -> {
+         when {
+            value <= '\u00ff' -> {
+               into.writeByte(0x28)
+               into.writeByte(value.code.toByte())
+            }
+            else -> {
+               into.writeByte(0x29)
+               into.writeShort(value.code.toShort())
+            }
+         }
+      }
       else -> TODO()
    }
 }
