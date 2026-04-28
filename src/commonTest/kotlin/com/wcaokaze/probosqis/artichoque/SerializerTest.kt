@@ -137,5 +137,9 @@ class SerializerTest {
       assertSerializer('\u00ff', "28ff")
       assertSerializer('\u0100', "290100")
       assertSerializer('\uffff', "29ffff")
+
+      assertSerializer(0.toUByte(), "2a")
+      assertSerializer(1.toUByte(), "2b01")
+      assertSerializer(255.toUByte(), "2bff")
    }
 }

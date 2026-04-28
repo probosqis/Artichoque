@@ -137,5 +137,9 @@ class DeserializerTest {
       assertDeserializer('\u00ff', "28ff")
       assertDeserializer('\u0100', "290100")
       assertDeserializer('\uffff', "29ffff")
+
+      assertDeserializer(  0.toUByte(), "2a")
+      assertDeserializer(  1.toUByte(), "2b01")
+      assertDeserializer(255.toUByte(), "2bff")
    }
 }

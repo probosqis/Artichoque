@@ -19,6 +19,7 @@ package com.wcaokaze.probosqis.artichoque
 import kotlinx.io.Sink
 import kotlinx.io.writeDouble
 import kotlinx.io.writeFloat
+import kotlinx.io.writeUByte
 
 internal fun serialize(value: Any?, into: Sink) {
    when (value) {
@@ -198,6 +199,17 @@ internal fun serialize(value: Any?, into: Sink) {
             else -> {
                into.writeByte(0x29)
                into.writeShort(value.code.toShort())
+            }
+         }
+      }
+      is UByte -> {
+         when (value) {
+            0.toUByte() -> {
+               into.writeByte(0x2a)
+            }
+            else -> {
+               into.writeByte(0x2b)
+               into.writeUByte(value)
             }
          }
       }
