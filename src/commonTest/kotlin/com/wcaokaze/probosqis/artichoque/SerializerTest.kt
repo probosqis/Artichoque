@@ -138,8 +138,14 @@ class SerializerTest {
       assertSerializer('\u0100', "290100")
       assertSerializer('\uffff', "29ffff")
 
-      assertSerializer(0.toUByte(), "2a")
-      assertSerializer(1.toUByte(), "2b01")
+      assertSerializer(  0.toUByte(), "2a")
+      assertSerializer(  1.toUByte(), "2b01")
       assertSerializer(255.toUByte(), "2bff")
+
+      assertSerializer(    0.toUShort(), "2c")
+      assertSerializer(    1.toUShort(), "2d01")
+      assertSerializer(  255.toUShort(), "2dff")
+      assertSerializer(  256.toUShort(), "2e0100")
+      assertSerializer(65535.toUShort(), "2effff")
    }
 }

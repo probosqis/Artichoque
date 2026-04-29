@@ -20,6 +20,7 @@ import kotlinx.io.Source
 import kotlinx.io.readDouble
 import kotlinx.io.readFloat
 import kotlinx.io.readUByte
+import kotlinx.io.readUShort
 
 internal fun deserialize(source: Source): Any? {
    val tag = source.readByte().toInt()
@@ -70,6 +71,9 @@ internal fun deserialize(source: Source): Any? {
       0x29 -> return source.readShort().toInt().and(0xffff).toChar()
       0x2a -> return 0.toUByte()
       0x2b -> return source.readUByte()
+      0x2c -> return 0.toUShort()
+      0x2d -> return source.readUByte().toUShort()
+      0x2e -> return source.readUShort()
       else -> TODO()
    }
 }

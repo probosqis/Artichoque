@@ -141,5 +141,11 @@ class DeserializerTest {
       assertDeserializer(  0.toUByte(), "2a")
       assertDeserializer(  1.toUByte(), "2b01")
       assertDeserializer(255.toUByte(), "2bff")
+
+      assertDeserializer(    0.toUShort(), "2c")
+      assertDeserializer(    1.toUShort(), "2d01")
+      assertDeserializer(  255.toUShort(), "2dff")
+      assertDeserializer(  256.toUShort(), "2e0100")
+      assertDeserializer(65535.toUShort(), "2effff")
    }
 }

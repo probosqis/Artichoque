@@ -20,6 +20,7 @@ import kotlinx.io.Sink
 import kotlinx.io.writeDouble
 import kotlinx.io.writeFloat
 import kotlinx.io.writeUByte
+import kotlinx.io.writeUShort
 
 internal fun serialize(value: Any?, into: Sink) {
    when (value) {
@@ -210,6 +211,21 @@ internal fun serialize(value: Any?, into: Sink) {
             else -> {
                into.writeByte(0x2b)
                into.writeUByte(value)
+            }
+         }
+      }
+      is UShort -> {
+         when {
+            value == 0.toUShort() -> {
+               into.writeByte(0x2c)
+            }
+            value <= 255.toUShort() -> {
+               into.writeByte(0x2d)
+               into.writeUByte(value.toUByte())
+            }
+            else -> {
+               into.writeByte(0x2e)
+               into.writeUShort(value)
             }
          }
       }
