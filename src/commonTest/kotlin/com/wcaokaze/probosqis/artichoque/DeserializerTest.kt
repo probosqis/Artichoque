@@ -149,5 +149,16 @@ class DeserializerTest {
       assertDeserializer<UShort>(  255.toUShort(), "2dff")
       assertDeserializer<UShort>(  256.toUShort(), "2e0100")
       assertDeserializer<UShort>(65535.toUShort(), "2effff")
+
+      assertDeserializer<UInt>(         0.toUInt(), "2f")
+      assertDeserializer<UInt>(         1.toUInt(), "30")
+      assertDeserializer<UInt>(         2.toUInt(), "3102")
+      assertDeserializer<UInt>(       255.toUInt(), "31ff")
+      assertDeserializer<UInt>(       256.toUInt(), "320100")
+      assertDeserializer<UInt>(     65535.toUInt(), "32ffff")
+      assertDeserializer<UInt>(     65536.toUInt(), "33010000")
+      assertDeserializer<UInt>(  16777215.toUInt(), "33ffffff")
+      assertDeserializer<UInt>(  16777216.toUInt(), "3401000000")
+      assertDeserializer<UInt>(4294967295.toUInt(), "34ffffffff")
    }
 }

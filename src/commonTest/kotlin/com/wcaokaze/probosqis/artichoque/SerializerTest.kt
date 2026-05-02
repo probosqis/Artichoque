@@ -147,5 +147,16 @@ class SerializerTest {
       assertSerializer(  255.toUShort(), "2dff")
       assertSerializer(  256.toUShort(), "2e0100")
       assertSerializer(65535.toUShort(), "2effff")
+
+      assertSerializer(         0.toUInt(), "2f")
+      assertSerializer(         1.toUInt(), "30")
+      assertSerializer(         2.toUInt(), "3102")
+      assertSerializer(       255.toUInt(), "31ff")
+      assertSerializer(       256.toUInt(), "320100")
+      assertSerializer(     65535.toUInt(), "32ffff")
+      assertSerializer(     65536.toUInt(), "33010000")
+      assertSerializer(  16777215.toUInt(), "33ffffff")
+      assertSerializer(  16777216.toUInt(), "3401000000")
+      assertSerializer(4294967295.toUInt(), "34ffffffff")
    }
 }

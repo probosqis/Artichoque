@@ -20,6 +20,7 @@ import kotlinx.io.Sink
 import kotlinx.io.writeDouble
 import kotlinx.io.writeFloat
 import kotlinx.io.writeUByte
+import kotlinx.io.writeUInt
 import kotlinx.io.writeUShort
 
 internal fun serialize(value: Any?, into: Sink) {
@@ -226,6 +227,33 @@ internal fun serialize(value: Any?, into: Sink) {
             else -> {
                into.writeByte(0x2e)
                into.writeUShort(value)
+            }
+         }
+      }
+      is UInt -> {
+         when {
+            value == 0.toUInt() -> {
+               into.writeByte(0x2f)
+            }
+            value == 1.toUInt() -> {
+               into.writeByte(0x30)
+            }
+            value <= 255.toUInt() -> {
+               into.writeByte(0x31)
+               into.writeUByte(value.toUByte())
+            }
+            value <= 65535.toUInt() -> {
+               into.writeByte(0x32)
+               into.writeUShort(value.toUShort())
+            }
+            value <= 16777215.toUInt() -> {
+               into.writeByte(0x33)
+               into.writeUByte((value shr 16).toUByte())
+               into.writeUShort(value.toUShort())
+            }
+            else -> {
+               into.writeByte(0x34)
+               into.writeUInt(value)
             }
          }
       }
