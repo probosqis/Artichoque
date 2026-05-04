@@ -21,6 +21,7 @@ import kotlinx.io.writeDouble
 import kotlinx.io.writeFloat
 import kotlinx.io.writeUByte
 import kotlinx.io.writeUInt
+import kotlinx.io.writeULong
 import kotlinx.io.writeUShort
 
 internal fun serialize(value: Any?, into: Sink) {
@@ -254,6 +255,53 @@ internal fun serialize(value: Any?, into: Sink) {
             else -> {
                into.writeByte(0x34)
                into.writeUInt(value)
+            }
+         }
+      }
+      is ULong -> {
+         when {
+            value == 0.toULong() -> {
+               into.writeByte(0x35)
+            }
+            value == 1.toULong() -> {
+               into.writeByte(0x36)
+            }
+            value <= 255.toULong() -> {
+               into.writeByte(0x37)
+               into.writeUByte(value.toUByte())
+            }
+            value <= 65535.toULong() -> {
+               into.writeByte(0x38)
+               into.writeUShort(value.toUShort())
+            }
+            value <= 16777215.toULong() -> {
+               into.writeByte(0x39)
+               into.writeUByte((value shr 16).toUByte())
+               into.writeUShort(value.toUShort())
+            }
+            value <= 4294967295.toULong() -> {
+               into.writeByte(0x3a)
+               into.writeUInt(value.toUInt())
+            }
+            value <= 1099511627775.toULong() -> {
+               into.writeByte(0x3b)
+               into.writeUByte((value shr 32).toUByte())
+               into.writeUInt(value.toUInt())
+            }
+            value <= 281474976710655.toULong() -> {
+               into.writeByte(0x3c)
+               into.writeUShort((value shr 32).toUShort())
+               into.writeUInt(value.toUInt())
+            }
+            value <= 72057594037927935.toULong() -> {
+               into.writeByte(0x3d)
+               into.writeUByte((value shr 48).toUByte())
+               into.writeUShort((value shr 32).toUShort())
+               into.writeUInt(value.toUInt())
+            }
+            else -> {
+               into.writeByte(0x3e)
+               into.writeULong(value)
             }
          }
       }

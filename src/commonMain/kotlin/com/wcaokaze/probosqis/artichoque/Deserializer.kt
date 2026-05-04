@@ -21,6 +21,7 @@ import kotlinx.io.readDouble
 import kotlinx.io.readFloat
 import kotlinx.io.readUByte
 import kotlinx.io.readUInt
+import kotlinx.io.readULong
 import kotlinx.io.readUShort
 
 internal fun deserialize(source: Source): Any? {
@@ -81,6 +82,18 @@ internal fun deserialize(source: Source): Any? {
       0x32 -> return source.readUShort().toUInt()
       0x33 -> return source.readUByte().toUInt() shl 16 or source.readUShort().toUInt()
       0x34 -> return source.readUInt()
+      0x35 -> return 0.toULong()
+      0x36 -> return 1.toULong()
+      0x37 -> return source.readUByte().toULong()
+      0x38 -> return source.readUShort().toULong()
+      0x39 -> return source.readUByte().toULong() shl 16 or source.readUShort().toULong()
+      0x3a -> return source.readUInt().toULong()
+      0x3b -> return source.readUByte().toULong() shl 32 or source.readUInt().toULong()
+      0x3c -> return source.readUShort().toULong() shl 32 or source.readUInt().toULong()
+      0x3d -> return source.readUByte().toULong() shl 48 or
+          (source.readUShort().toULong() shl 32) or
+          source.readUInt().toULong()
+      0x3e -> return source.readULong()
       else -> TODO()
    }
 }
