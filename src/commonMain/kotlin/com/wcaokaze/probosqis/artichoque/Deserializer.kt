@@ -1,0 +1,99 @@
+/*
+ * Copyright 2026 wcaokaze
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.wcaokaze.probosqis.artichoque
+
+import kotlinx.io.Source
+import kotlinx.io.readDouble
+import kotlinx.io.readFloat
+import kotlinx.io.readUByte
+import kotlinx.io.readUInt
+import kotlinx.io.readULong
+import kotlinx.io.readUShort
+
+internal fun deserialize(source: Source): Any? {
+   val tag = source.readByte().toInt()
+   when (tag) {
+      0x00 -> return null
+      0x01 -> return true
+      0x02 -> return false
+      0x03 -> return (-1).toByte()
+      0x04 -> return 0.toByte()
+      0x05 -> return source.readByte()
+      0x06 -> return 0.toShort()
+      0x07 -> return source.readByte().toShort()
+      0x08 -> return source.readShort()
+      0x09 -> return -1
+      0x0a -> return 0
+      0x0b -> return 1
+      0x0c -> return 2
+      0x0d -> return 3
+      0x0e -> return 4
+      0x0f -> return 5
+      0x10 -> return source.readByte().toInt()
+      0x11 -> return source.readShort().toInt()
+      0x12 -> return source.readByte().toInt() shl 16 or (source.readShort().toInt() and 0xffff)
+      0x13 -> return source.readInt()
+      0x14 -> return -1L
+      0x15 -> return 0L
+      0x16 -> return 1L
+      0x17 -> return 2L
+      0x18 -> return source.readByte().toLong()
+      0x19 -> return source.readShort().toLong()
+      0x1a -> return source.readByte().toLong() shl 16 or (source.readShort().toLong() and 0xffff)
+      0x1b -> return source.readInt().toLong()
+      0x1c -> return source.readByte().toLong() shl 32 or (source.readInt().toLong() and 0xffffffff)
+      0x1d -> return source.readShort().toLong() shl 32 or (source.readInt().toLong() and 0xffffffff)
+      0x1e -> return (source.readByte().toLong() shl 48) or
+          (source.readShort().toLong() and 0xffff shl 32) or
+          (source.readInt().toLong() and 0xffffffff)
+      0x1f -> return source.readLong()
+      0x20 -> return -1.0f
+      0x21 -> return 0.0f
+      0x22 -> return 1.0f
+      0x23 -> return source.readFloat()
+      0x24 -> return -1.0
+      0x25 -> return 0.0
+      0x26 -> return 1.0
+      0x27 -> return source.readDouble()
+      0x28 -> return source.readByte().toInt().and(0xff).toChar()
+      0x29 -> return source.readShort().toInt().and(0xffff).toChar()
+      0x2a -> return 0.toUByte()
+      0x2b -> return source.readUByte()
+      0x2c -> return 0.toUShort()
+      0x2d -> return source.readUByte().toUShort()
+      0x2e -> return source.readUShort()
+      0x2f -> return 0.toUInt()
+      0x30 -> return 1.toUInt()
+      0x31 -> return source.readUByte().toUInt()
+      0x32 -> return source.readUShort().toUInt()
+      0x33 -> return source.readUByte().toUInt() shl 16 or source.readUShort().toUInt()
+      0x34 -> return source.readUInt()
+      0x35 -> return 0.toULong()
+      0x36 -> return 1.toULong()
+      0x37 -> return source.readUByte().toULong()
+      0x38 -> return source.readUShort().toULong()
+      0x39 -> return source.readUByte().toULong() shl 16 or source.readUShort().toULong()
+      0x3a -> return source.readUInt().toULong()
+      0x3b -> return source.readUByte().toULong() shl 32 or source.readUInt().toULong()
+      0x3c -> return source.readUShort().toULong() shl 32 or source.readUInt().toULong()
+      0x3d -> return source.readUByte().toULong() shl 48 or
+          (source.readUShort().toULong() shl 32) or
+          source.readUInt().toULong()
+      0x3e -> return source.readULong()
+      else -> TODO()
+   }
+}
