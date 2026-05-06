@@ -177,5 +177,24 @@ class SerializerTest {
       assertSerializer(72057594037927935.toULong(), "3dffffffffffffff")
       assertSerializer(72057594037927936.toULong(), "3e0100000000000000")
       assertSerializer(ULong.            MAX_VALUE, "3effffffffffffffff")
+
+      assertSerializer(booleanArrayOf(), "3f")
+      assertSerializer(booleanArrayOf(true), "400180")
+      assertSerializer(
+         booleanArrayOf(true, false, true, true, false, true, false, true),
+         "4008b5"
+      )
+      assertSerializer(
+         booleanArrayOf(true, false, true, true, false, true, false, true, false),
+         "4009b500"
+      )
+      assertSerializer(
+         BooleanArray(255) { false },
+         "40ff" + "00".repeat(32)
+      )
+      assertSerializer(
+         BooleanArray(256) { false },
+         "410100" + "00".repeat(32)
+      )
    }
 }

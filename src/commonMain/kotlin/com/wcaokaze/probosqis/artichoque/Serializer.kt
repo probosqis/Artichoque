@@ -241,20 +241,19 @@ internal fun serialize(value: Any?, into: Sink) {
             }
             value <= 255.toUInt() -> {
                into.writeByte(0x31)
-               into.writeUByte(value.toUByte())
+               serialize1ByteUInt(value, into)
             }
             value <= 65535.toUInt() -> {
                into.writeByte(0x32)
-               into.writeUShort(value.toUShort())
+               serialize2BytesUInt(value, into)
             }
             value <= 16777215.toUInt() -> {
                into.writeByte(0x33)
-               into.writeUByte((value shr 16).toUByte())
-               into.writeUShort(value.toUShort())
+               serialize3BytesUInt(value, into)
             }
             else -> {
                into.writeByte(0x34)
-               into.writeUInt(value)
+               serialize4BytesUInt(value, into)
             }
          }
       }
@@ -305,6 +304,70 @@ internal fun serialize(value: Any?, into: Sink) {
             }
          }
       }
+      is BooleanArray -> {
+         val size = value.size.toUInt()
+         when {
+            size == 0.toUInt() -> {
+               into.writeByte(0x3f)
+            }
+            size <= 255.toUInt() -> {
+               into.writeByte(0x40)
+               serialize1ByteUInt(size, into)
+               serializeBooleanArray(value, into)
+            }
+            size <= 65535.toUInt() -> {
+               into.writeByte(0x41)
+               serialize2BytesUInt(size, into)
+               serializeBooleanArray(value, into)
+            }
+            size <= 16777215.toUInt() -> {
+               into.writeByte(0x42)
+               serialize3BytesUInt(size, into)
+               serializeBooleanArray(value, into)
+            }
+            else -> {
+               into.writeByte(0x43)
+               serialize4BytesUInt(size, into)
+               serializeBooleanArray(value, into)
+            }
+         }
+      }
       else -> TODO()
    }
+}
+
+/** 1バイトで表現可能な0xffまでのUInt値をシリアライズする */
+private fun serialize1ByteUInt(value: UInt, into: Sink) {
+   into.writeUByte(value.toUByte())
+}
+
+/** 2バイトで表現可能な0xffffまでのUInt値をシリアライズする */
+private fun serialize2BytesUInt(value: UInt, into: Sink) {
+   into.writeUShort(value.toUShort())
+}
+
+/** 3バイトで表現可能な0xffffffまでのUInt値をシリアライズする */
+private fun serialize3BytesUInt(value: UInt, into: Sink) {
+   into.writeUByte((value shr 16).toUByte())
+   into.writeUShort(value.toUShort())
+}
+
+/** 4バイトで表現可能な0xffffffffまでのUInt値をシリアライズする */
+private fun serialize4BytesUInt(value: UInt, into: Sink) {
+   into.writeUInt(value)
+}
+
+private fun serializeBooleanArray(value: BooleanArray, into: Sink) {
+   value
+      .asList()
+      .chunked(8)
+      .map {
+         it.plus(List(8) { false })
+            .take(8)
+            .fold(0) { acc, bool -> acc shl 1 or if (bool) { 1 } else { 0 } }
+            .toByte()
+      }
+      .forEach {
+         into.writeByte(it)
+      }
 }

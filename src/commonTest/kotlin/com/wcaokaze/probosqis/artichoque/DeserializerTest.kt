@@ -18,6 +18,7 @@ package com.wcaokaze.probosqis.artichoque
 
 import kotlinx.io.Buffer
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 
@@ -31,7 +32,11 @@ class DeserializerTest {
 
       val actual = deserialize(buffer)
       assertIs<T>(actual)
-      assertEquals(expected, actual)
+
+      when (expected) {
+         is BooleanArray -> assertContentEquals(expected, actual as BooleanArray)
+         else -> assertEquals(expected, actual)
+      }
    }
 
    @Test
@@ -179,5 +184,24 @@ class DeserializerTest {
       assertDeserializer<ULong>(72057594037927935.toULong(), "3dffffffffffffff")
       assertDeserializer<ULong>(72057594037927936.toULong(), "3e0100000000000000")
       assertDeserializer<ULong>(ULong.            MAX_VALUE, "3effffffffffffffff")
+
+      assertDeserializer<BooleanArray>(booleanArrayOf(), "3f")
+      assertDeserializer<BooleanArray>(booleanArrayOf(true), "400180")
+      assertDeserializer<BooleanArray>(
+         booleanArrayOf(true, false, true, true, false, true, false, true),
+         "4008b5"
+      )
+      assertDeserializer<BooleanArray>(
+         booleanArrayOf(true, false, true, true, false, true, false, true, false),
+         "4009b500"
+      )
+      assertDeserializer<BooleanArray>(
+         BooleanArray(255) { false },
+         "40ff" + "00".repeat(32)
+      )
+      assertDeserializer<BooleanArray>(
+         BooleanArray(256) { false },
+         "410100" + "00".repeat(32)
+      )
    }
 }
