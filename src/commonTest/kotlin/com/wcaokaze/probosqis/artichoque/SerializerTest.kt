@@ -197,4 +197,286 @@ class SerializerTest {
          "410100" + "00".repeat(32)
       )
    }
+
+   @Test
+   fun serializeSignedIntegerSequence() {
+      fun assertIntegerSequenceSerializer(
+         expectedBytes: String,
+         vararg integerSequence: Long
+      ) {
+         val buffer = Buffer()
+
+         serializeSignedIntegerSequence(
+            integerSequence.asSequence(),
+            buffer
+         )
+
+         assertEquals(
+            expectedBytes,
+            buffer.readByteArray().toHexString()
+         )
+      }
+
+      assertIntegerSequenceSerializer(
+         "",
+         integerSequence = LongArray(0)
+      )
+
+      assertIntegerSequenceSerializer(
+         "00",
+         0L
+      )
+
+      assertIntegerSequenceSerializer(
+         "3f",
+         63L
+      )
+
+      assertIntegerSequenceSerializer(
+         "8040",
+         64L
+      )
+
+      assertIntegerSequenceSerializer(
+         "9fff",
+         8191L
+      )
+
+      assertIntegerSequenceSerializer(
+         "c02000",
+         8192L
+      )
+
+      assertIntegerSequenceSerializer(
+         "cfffff",
+         1048575L
+      )
+
+      assertIntegerSequenceSerializer(
+         "e0100000",
+         1048576L
+      )
+
+      assertIntegerSequenceSerializer(
+         "e7ffffff",
+         134217727L
+      )
+
+      assertIntegerSequenceSerializer(
+         "f008000000",
+         134217728L
+      )
+
+      assertIntegerSequenceSerializer(
+         "f3ffffffff",
+         17179869183L
+      )
+
+      assertIntegerSequenceSerializer(
+         "f80400000000",
+         17179869184L
+      )
+
+      assertIntegerSequenceSerializer(
+         "f9ffffffffff",
+         2199023255551L
+      )
+
+      assertIntegerSequenceSerializer(
+         "fc020000000000",
+         2199023255552L
+      )
+
+      assertIntegerSequenceSerializer(
+         "fcffffffffffff",
+         281474976710655L
+      )
+
+      assertIntegerSequenceSerializer(
+         "fe01000000000000",
+         281474976710656L
+      )
+
+      assertIntegerSequenceSerializer(
+         "fe7fffffffffffff",
+         36028797018963967L
+      )
+
+      assertIntegerSequenceSerializer(
+         "ff0080000000000000",
+         36028797018963968L
+      )
+
+      assertIntegerSequenceSerializer(
+         "ff7fffffffffffffff",
+         9223372036854775807L
+      )
+
+      // value:  0b(..1111)_11111111
+      // mask:   0b         0xxxxxxx
+      // result: 0b         01111111
+      assertIntegerSequenceSerializer(
+         "7f",
+         -1L
+      )
+
+      // value:  0b(..1111)_11000000
+      // mask:   0b         0xxxxxxx
+      // result: 0b         01000000
+      assertIntegerSequenceSerializer(
+         "40",
+         -64L
+      )
+
+      // value:  0b(..1111)_11111111_10111111
+      // mask:   0b         10xxxxxx_xxxxxxxx
+      // result: 0b         10111111_10111111
+      assertIntegerSequenceSerializer(
+         "bfbf",
+         -65L
+      )
+
+      // value:  0b(..1111)_11100000_00000000
+      // mask:   0b         10xxxxxx_xxxxxxxx
+      // result: 0b         10100000_00000000
+      assertIntegerSequenceSerializer(
+         "a000",
+         -8192L
+      )
+
+      // value:  0b(..1111)_11111111_11011111_11111111
+      // mask:   0b         110xxxxx_xxxxxxxx_xxxxxxxx
+      // result: 0b         11011111_11011111_11111111
+      assertIntegerSequenceSerializer(
+         "dfdfff",
+         -8193L
+      )
+
+      // value:  0b(..1111)_11110000_00000000_00000000
+      // mask:   0b         110xxxxx_xxxxxxxx_xxxxxxxx
+      // result: 0b         11010000_00000000_00000000
+      assertIntegerSequenceSerializer(
+         "d00000",
+         -1048576L
+      )
+
+      // value:  0b(..1111)_11111111_11101111_11111111_11111111
+      // mask:   0b         1110xxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx
+      // result: 0b         11101111_11101111_11111111_11111111
+      assertIntegerSequenceSerializer(
+         "efefffff",
+         -1048577L
+      )
+
+      // value:  0b(..1111)_11111000_00000000_00000000_00000000
+      // mask:   0b         1110xxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx
+      // result: 0b         11101000_00000000_00000000_00000000
+      assertIntegerSequenceSerializer(
+         "e8000000",
+         -134217728L
+      )
+
+      // value:  0b(..1111)_11111111_11110111_11111111_11111111_11111111
+      // mask:   0b         11110xxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx
+      // result: 0b         11110111_11110111_11111111_11111111_11111111
+      assertIntegerSequenceSerializer(
+         "f7f7ffffff",
+         -134217729L
+      )
+
+      // value:  0b(..1111)_11111100_00000000_00000000_00000000_00000000
+      // mask:   0b         11110xxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx
+      // result: 0b         11110100_00000000_00000000_00000000_00000000
+      assertIntegerSequenceSerializer(
+         "f400000000",
+         -17179869184
+      )
+
+      // value:  0b(..1111)_11111111_11111011_11111111_11111111_11111111_11111111
+      // mask:   0b         111110xx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx
+      // result: 0b         11111011_11111011_11111111_11111111_11111111_11111111
+      assertIntegerSequenceSerializer(
+         "fbfbffffffff",
+         -17179869185
+      )
+
+      // value:  0b(..1111)_11111111_11111011_11111111_11111111_11111111_11111111
+      // mask:   0b         111110xx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx
+      // result: 0b         11111011_11111011_11111111_11111111_11111111_11111111
+      assertIntegerSequenceSerializer(
+         "fbfbffffffff",
+         -17179869185
+      )
+
+      // value:  0b(..1111)_11111110_00000000_00000000_00000000_00000000_00000000
+      // mask:   0b         111110xx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx
+      // result: 0b         11111010_00000000_00000000_00000000_00000000_00000000
+      assertIntegerSequenceSerializer(
+         "fa0000000000",
+         -2199023255552
+      )
+
+      // value:  0b(..1111)_11111111_11111101_11111111_11111111_11111111_11111111_11111111
+      // mask:   0b         1111110x_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx
+      // result: 0b         11111101_11111101_11111111_11111111_11111111_11111111_11111111
+      assertIntegerSequenceSerializer(
+         "fdfdffffffffff",
+         -2199023255553
+      )
+
+      // value:  0b(..1111)_11111111_00000000_00000000_00000000_00000000_00000000_00000000
+      // mask:   0b         1111110x_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx
+      // result: 0b         11111101_00000000_00000000_00000000_00000000_00000000_00000000
+      assertIntegerSequenceSerializer(
+         "fd000000000000",
+         -281474976710656
+      )
+
+      // value:  0b11111111_11111111_11111110_11111111_11111111_11111111_11111111_11111111_11111111
+      // mask:   0b         11111110_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx
+      // result: 0b         11111110_11111110_11111111_11111111_11111111_11111111_11111111_11111111
+      assertIntegerSequenceSerializer(
+         "fefeffffffffffff",
+         -281474976710657
+      )
+
+      // value:  0b11111111_11111111_10000000_00000000_00000000_00000000_00000000_00000000_00000000
+      // mask:   0b         11111110_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx
+      // result: 0b         11111110_10000000_00000000_00000000_00000000_00000000_00000000_00000000
+      assertIntegerSequenceSerializer(
+         "fe80000000000000",
+         -36028797018963968
+      )
+
+      // value:  0b         11111111_01111111_11111111_11111111_11111111_11111111_11111111_11111111
+      // mask:   0b11111111_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx
+      // result: 0b11111111_11111111_01111111_11111111_11111111_11111111_11111111_11111111_11111111
+      assertIntegerSequenceSerializer(
+         "ffff7fffffffffffff",
+         -36028797018963969
+      )
+
+      // value:  0b         10000000_00000000_00000000_00000000_00000000_00000000_00000000_00000000
+      // mask:   0b11111111_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx
+      // result: 0b11111111_10000000_00000000_00000000_00000000_00000000_00000000_00000000_00000000
+      assertIntegerSequenceSerializer(
+         "ff8000000000000000",
+         Long.MIN_VALUE
+      )
+
+      assertIntegerSequenceSerializer(
+         "000102",
+         0L, 1L, 2L
+      )
+
+      assertIntegerSequenceSerializer(
+         "007f7e",
+         0L, -1L, -2L
+      )
+
+      assertIntegerSequenceSerializer(
+         "007f3f408040bfbf",
+         0L, -1L, 63L, -64L, 64L, -65L
+      )
+   }
 }

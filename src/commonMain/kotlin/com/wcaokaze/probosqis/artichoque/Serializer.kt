@@ -371,3 +371,49 @@ private fun serializeBooleanArray(value: BooleanArray, into: Sink) {
          into.writeByte(it)
       }
 }
+
+internal fun serializeSignedIntegerSequence(value: Sequence<Long>, into: Sink) {
+   for (i in value) {
+      when {
+         i >= -64 && i <= 63 -> {
+            into.writeByte((i and 0x7f).toByte())
+         }
+         i >= -8192 && i <= 8191 -> {
+            into.writeShort((i and 0x3fff or 0x8000).toShort())
+         }
+         i >= -1048576 && i <= 1048575 -> {
+            // write24bits(i and 0x1f_ffff or 0xc0_0000)
+            into.writeByte((i shr 16 and 0x1f or 0xc0).toByte())
+            into.writeShort(i.toShort())
+         }
+         i >= -134217728 && i <= 134217727 -> {
+            into.writeInt((i and 0x0fffffff or 0xe0000000).toInt())
+         }
+         i >= -17179869184 && i <= 17179869183 -> {
+            // write40bits(i and 0x07_ffffffff or 0xf0_00000000)
+            into.writeByte((i shr 32 and 0x07 or 0xf0).toByte())
+            into.writeInt(i.toInt())
+         }
+         i >= -2199023255552 && i <= 2199023255551 -> {
+            // write48bits(i and 0x03ff_ffffffff or 0xf800_00000000)
+            into.writeShort((i shr 32 and 0x03ff or 0xf800).toShort())
+            into.writeInt(i.toInt())
+         }
+         i >= -281474976710656 && i <= 281474976710655 -> {
+            // write56bits(i and 0x01_ffff_ffffffff or 0xfc_0000_00000000)
+            into.writeByte((i shr 48 and 0x01 or 0xfc).toByte())
+            into.writeShort((i shr 32).toShort())
+            into.writeInt(i.toInt())
+         }
+         i >= -36028797018963968 && i <= 36028797018963967 -> {
+            // 0xfe00000000000000が符号付き64ビット整数の範囲を超えるため
+            // 同等のビット列になる負の値で記述
+            into.writeLong(i and 0x00ffffffffffffff or -144115188075855872)
+         }
+         else -> {
+            into.writeByte(0xff.toByte())
+            into.writeLong(i)
+         }
+      }
+   }
+}
