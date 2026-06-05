@@ -24,6 +24,7 @@ import kotlinx.io.readUByte
 import kotlinx.io.readUInt
 import kotlinx.io.readULong
 import kotlinx.io.readUShort
+import kotlin.experimental.inv
 import kotlin.math.ceil
 
 internal fun deserialize(source: Source): Any? {
@@ -146,4 +147,77 @@ private fun deserializeBooleanArray(
       }
       .take(elementCount.toInt())
       .toBooleanArray()
+}
+
+internal fun loadNextSignedIntegerSequenceValue(source: Source): Long {
+   val firstByte = source.readByte()
+   when (firstByte.inv().countLeadingZeroBits()) {
+      0 -> {
+         return if (firstByte.toInt() and 0x40 == 0) {
+            firstByte.toLong()
+         } else {
+            firstByte.toLong() or (-1L shl 7)
+         }
+      }
+      1 -> {
+         val secondByte = source.readByte()
+         return if (firstByte.toInt() and 0x20 == 0) {
+            (firstByte.toLong() and 0x3f shl 8) or (secondByte.toLong() and 0xff)
+         } else {
+            (firstByte.toLong()          shl 8) or (secondByte.toLong() and 0xff) or (-1L shl 14)
+         }
+      }
+      2 -> {
+         val secondBytes = source.readShort()
+         return if (firstByte.toInt() and 0x10 == 0) {
+            (firstByte.toLong() and 0x1f shl 16) or (secondBytes.toLong() and 0xffff)
+         } else {
+            (firstByte.toLong()          shl 16) or (secondBytes.toLong() and 0xffff) or (-1L shl 21)
+         }
+      }
+      3 -> {
+         val secondByte = source.readByte()
+         val thirdBytes = source.readShort()
+         return if (firstByte.toInt() and 0x08 == 0) {
+            (firstByte.toLong() and 0x0f shl 24) or (secondByte.toLong() and 0xff shl 16) or (thirdBytes.toLong() and 0xffff)
+         } else {
+            (firstByte.toLong()          shl 24) or (secondByte.toLong() and 0xff shl 16) or (thirdBytes.toLong() and 0xffff) or (-1L shl 28)
+         }
+      }
+      4 -> {
+         val secondBytes = source.readInt()
+         return if (firstByte.toInt() and 0x04 == 0) {
+            (firstByte.toLong() and 0x07 shl 32) or (secondBytes.toLong() and 0xffffffff)
+         } else {
+            (firstByte.toLong()          shl 32) or (secondBytes.toLong() and 0xffffffff) or (-1L shl 35)
+         }
+      }
+      5 -> {
+         val secondByte = source.readByte()
+         val thirdBytes = source.readInt()
+         return if (firstByte.toInt() and 0x02 == 0) {
+            (firstByte.toLong() and 0x03 shl 40) or (secondByte.toLong() and 0xff shl 32) or (thirdBytes.toLong() and 0xffffffff)
+         } else {
+            (firstByte.toLong()          shl 40) or (secondByte.toLong() and 0xff shl 32) or (thirdBytes.toLong() and 0xffffffff) or (-1L shl 42)
+         }
+      }
+      6 -> {
+         val secondBytes = source.readShort()
+         val thirdBytes = source.readInt()
+         return if (firstByte.toInt() and 0x01 == 0) {
+            (firstByte.toLong() and 0x01 shl 48) or (secondBytes.toLong() and 0xffff shl 32) or (thirdBytes.toLong() and 0xffffffff)
+         } else {
+            (firstByte.toLong()          shl 48) or (secondBytes.toLong() and 0xffff shl 32) or (thirdBytes.toLong() and 0xffffffff) or (-1L shl 49)
+         }
+      }
+      7 -> {
+         val secondByte = source.readByte()
+         val thirdBytes = source.readShort()
+         val fourthBytes = source.readInt()
+         return (secondByte.toLong() shl 48) or (thirdBytes.toLong() and 0xffff shl 32) or (fourthBytes.toLong() and 0xffffffff)
+      }
+      else -> {
+         return source.readLong()
+      }
+   }
 }
