@@ -400,14 +400,6 @@ class SerializerTest {
          -17179869185
       )
 
-      // value:  0b(..1111)_11111111_11111011_11111111_11111111_11111111_11111111
-      // mask:   0b         111110xx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx
-      // result: 0b         11111011_11111011_11111111_11111111_11111111_11111111
-      assertIntegerSequenceSerializer(
-         "fbfbffffffff",
-         -17179869185
-      )
-
       // value:  0b(..1111)_11111110_00000000_00000000_00000000_00000000_00000000
       // mask:   0b         111110xx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx
       // result: 0b         11111010_00000000_00000000_00000000_00000000_00000000
