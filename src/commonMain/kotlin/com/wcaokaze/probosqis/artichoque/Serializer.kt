@@ -23,6 +23,8 @@ import kotlinx.io.writeUByte
 import kotlinx.io.writeUInt
 import kotlinx.io.writeULong
 import kotlinx.io.writeUShort
+import kotlin.toUByte
+import kotlin.toUShort
 
 internal fun serialize(value: Any?, into: Sink) {
    when (value) {
@@ -241,19 +243,20 @@ internal fun serialize(value: Any?, into: Sink) {
             }
             value <= 255.toUInt() -> {
                into.writeByte(0x31)
-               serialize1ByteUInt(value, into)
+               into.writeUByte(value.toUByte())
             }
             value <= 65535.toUInt() -> {
                into.writeByte(0x32)
-               serialize2BytesUInt(value, into)
+               into.writeUShort(value.toUShort())
             }
             value <= 16777215.toUInt() -> {
                into.writeByte(0x33)
-               serialize3BytesUInt(value, into)
+               into.writeUByte((value shr 16).toUByte())
+               into.writeUShort(value.toUShort())
             }
             else -> {
                into.writeByte(0x34)
-               serialize4BytesUInt(value, into)
+               into.writeUInt(value)
             }
          }
       }
@@ -305,29 +308,29 @@ internal fun serialize(value: Any?, into: Sink) {
          }
       }
       is BooleanArray -> {
-         val size = value.size.toUInt()
+         val size = value.size
          when {
-            size == 0.toUInt() -> {
+            size == 0 -> {
                into.writeByte(0x3f)
             }
-            size <= 255.toUInt() -> {
+            size <= 0xff -> {
                into.writeByte(0x40)
-               serialize1ByteUInt(size, into)
+               serialize1ByteInt(size, into)
                serializeBooleanArray(value, into)
             }
-            size <= 65535.toUInt() -> {
+            size <= 0xffff -> {
                into.writeByte(0x41)
-               serialize2BytesUInt(size, into)
+               serialize2BytesInt(size, into)
                serializeBooleanArray(value, into)
             }
-            size <= 16777215.toUInt() -> {
+            size <= 0xffffff -> {
                into.writeByte(0x42)
-               serialize3BytesUInt(size, into)
+               serialize3BytesInt(size, into)
                serializeBooleanArray(value, into)
             }
             else -> {
                into.writeByte(0x43)
-               serialize4BytesUInt(size, into)
+               serialize4BytesInt(size, into)
                serializeBooleanArray(value, into)
             }
          }
@@ -336,25 +339,25 @@ internal fun serialize(value: Any?, into: Sink) {
    }
 }
 
-/** 1バイトで表現可能な0xffまでのUInt値をシリアライズする */
-private fun serialize1ByteUInt(value: UInt, into: Sink) {
+/** 符号なし1バイトで表現可能な0xffまでのInt値をシリアライズする */
+private fun serialize1ByteInt(value: Int, into: Sink) {
    into.writeUByte(value.toUByte())
 }
 
-/** 2バイトで表現可能な0xffffまでのUInt値をシリアライズする */
-private fun serialize2BytesUInt(value: UInt, into: Sink) {
+/** 符号なし2バイトで表現可能な0xffffまでのInt値をシリアライズする */
+private fun serialize2BytesInt(value: Int, into: Sink) {
    into.writeUShort(value.toUShort())
 }
 
-/** 3バイトで表現可能な0xffffffまでのUInt値をシリアライズする */
-private fun serialize3BytesUInt(value: UInt, into: Sink) {
+/** 符号なし3バイトで表現可能な0xffffffまでのInt値をシリアライズする */
+private fun serialize3BytesInt(value: Int, into: Sink) {
    into.writeUByte((value shr 16).toUByte())
    into.writeUShort(value.toUShort())
 }
 
-/** 4バイトで表現可能な0xffffffffまでのUInt値をシリアライズする */
-private fun serialize4BytesUInt(value: UInt, into: Sink) {
-   into.writeUInt(value)
+/** 4バイトで表現可能な0x7fffffffまでのInt値をシリアライズする */
+private fun serialize4BytesInt(value: Int, into: Sink) {
+   into.writeInt(value)
 }
 
 private fun serializeBooleanArray(value: BooleanArray, into: Sink) {

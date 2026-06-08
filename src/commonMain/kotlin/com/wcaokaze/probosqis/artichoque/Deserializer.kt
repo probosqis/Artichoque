@@ -81,10 +81,10 @@ internal fun deserialize(source: Source): Any? {
       0x2e -> return source.readUShort()
       0x2f -> return 0.toUInt()
       0x30 -> return 1.toUInt()
-      0x31 -> return deserialize1ByteUInt(source)
-      0x32 -> return deserialize2BytesUInt(source)
-      0x33 -> return deserialize3BytesUInt(source)
-      0x34 -> return deserialize4BytesUInt(source)
+      0x31 -> return source.readUByte().toUInt()
+      0x32 -> return source.readUShort().toUInt()
+      0x33 -> return source.readUByte().toUInt() shl 16 or source.readUShort().toUInt()
+      0x34 -> return source.readUInt()
       0x35 -> return 0.toULong()
       0x36 -> return 1.toULong()
       0x37 -> return source.readUByte().toULong()
@@ -99,43 +99,43 @@ internal fun deserialize(source: Source): Any? {
       0x3e -> return source.readULong()
       0x3f -> return BooleanArray(0)
       0x40 -> {
-         val size = deserialize1ByteUInt(source)
+         val size = deserialize1ByteInt(source)
          return deserializeBooleanArray(size, source)
       }
       0x41 -> {
-         val size = deserialize2BytesUInt(source)
+         val size = deserialize2BytesInt(source)
          return deserializeBooleanArray(size, source)
       }
       0x42 -> {
-         val size = deserialize3BytesUInt(source)
+         val size = deserialize3BytesInt(source)
          return deserializeBooleanArray(size, source)
       }
       0x43 -> {
-         val size = deserialize4BytesUInt(source)
+         val size = deserialize4BytesInt(source)
          return deserializeBooleanArray(size, source)
       }
       else -> TODO()
    }
 }
 
-/** 1バイト読み込みUInt値をデシリアライズする */
-private fun deserialize1ByteUInt(source: Source): UInt
-   = source.readUByte().toUInt()
+/** 1バイト読み込み符号なし整数と解釈してInt値をデシリアライズする */
+private fun deserialize1ByteInt(source: Source): Int
+   = source.readUByte().toInt()
 
-/** 2バイト読み込みUInt値をデシリアライズする */
-private fun deserialize2BytesUInt(source: Source): UInt
-   = source.readUShort().toUInt()
+/** 2バイト読み込み符号なし整数と解釈してInt値をデシリアライズする */
+private fun deserialize2BytesInt(source: Source): Int
+   = source.readUShort().toInt()
 
-/** 3バイト読み込みUInt値をデシリアライズする */
-private fun deserialize3BytesUInt(source: Source): UInt
-   = source.readUByte().toUInt() shl 16 or source.readUShort().toUInt()
+/** 3バイト読み込み符号なし整数と解釈してInt値をデシリアライズする */
+private fun deserialize3BytesInt(source: Source): Int
+   = source.readUByte().toInt() shl 16 or source.readUShort().toInt()
 
-/** 4バイト読み込みUInt値をデシリアライズする */
-private fun deserialize4BytesUInt(source: Source): UInt
-   = source.readUInt()
+/** 4バイト読み込みInt値をデシリアライズする */
+private fun deserialize4BytesInt(source: Source): Int
+   = source.readInt()
 
 private fun deserializeBooleanArray(
-   elementCount: UInt,
+   elementCount: Int,
    source: Source
 ): BooleanArray {
    val byteCount = ceil(elementCount.toFloat() / 8.0f).toInt()
@@ -145,7 +145,7 @@ private fun deserializeBooleanArray(
          List(8) { 0x80 shr it }
             .map { boolChunk.toInt() and it != 0 }
       }
-      .take(elementCount.toInt())
+      .take(elementCount)
       .toBooleanArray()
 }
 
