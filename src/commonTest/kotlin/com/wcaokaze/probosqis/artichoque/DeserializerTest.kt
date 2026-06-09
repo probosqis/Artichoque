@@ -35,6 +35,7 @@ class DeserializerTest {
 
       when (expected) {
          is BooleanArray -> assertContentEquals(expected, actual as BooleanArray)
+         is ByteArray    -> assertContentEquals(expected, actual as ByteArray)
          else -> assertEquals(expected, actual)
       }
    }
@@ -202,6 +203,21 @@ class DeserializerTest {
       assertDeserializer<BooleanArray>(
          BooleanArray(256) { false },
          "410100" + "00".repeat(32)
+      )
+
+      assertDeserializer<ByteArray>(byteArrayOf(), "44")
+      assertDeserializer<ByteArray>(byteArrayOf(0), "450100")
+      assertDeserializer<ByteArray>(
+         byteArrayOf(1, 16, 0, 4, 2, 1),
+         "4506011000040201"
+      )
+      assertDeserializer<ByteArray>(
+         ByteArray(255),
+         "45ff" + "00".repeat(255)
+      )
+      assertDeserializer<ByteArray>(
+         ByteArray(256),
+         "460100" + "00".repeat(256)
       )
    }
 

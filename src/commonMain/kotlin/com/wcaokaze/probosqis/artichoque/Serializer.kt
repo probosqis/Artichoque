@@ -335,6 +335,34 @@ internal fun serialize(value: Any?, into: Sink) {
             }
          }
       }
+      is ByteArray -> {
+         val size = value.size
+         when {
+            size == 0 -> {
+               into.writeByte(0x44)
+            }
+            size <= 0xff -> {
+               into.writeByte(0x45)
+               serialize1ByteInt(size, into)
+               into.write(value)
+            }
+            size <= 0xffff -> {
+               into.writeByte(0x46)
+               serialize2BytesInt(size, into)
+               into.write(value)
+            }
+            size <= 0xffffff -> {
+               into.writeByte(0x47)
+               serialize3BytesInt(size, into)
+               into.write(value)
+            }
+            else -> {
+               into.writeByte(0x48)
+               serialize4BytesInt(size, into)
+               into.write(value)
+            }
+         }
+      }
       else -> TODO()
    }
 }

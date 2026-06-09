@@ -114,6 +114,23 @@ internal fun deserialize(source: Source): Any? {
          val size = deserialize4BytesInt(source)
          return deserializeBooleanArray(size, source)
       }
+      0x44 -> return ByteArray(0)
+      0x45 -> {
+         val size = deserialize1ByteInt(source)
+         return source.readByteArray(size)
+      }
+      0x46 -> {
+         val size = deserialize2BytesInt(source)
+         return source.readByteArray(size)
+      }
+      0x47 -> {
+         val size = deserialize3BytesInt(source)
+         return source.readByteArray(size)
+      }
+      0x48 -> {
+         val size = deserialize4BytesInt(source)
+         return source.readByteArray(size)
+      }
       else -> TODO()
    }
 }

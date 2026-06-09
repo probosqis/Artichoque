@@ -196,6 +196,18 @@ class SerializerTest {
          BooleanArray(256) { false },
          "410100" + "00".repeat(32)
       )
+
+      assertSerializer(byteArrayOf(), "44")
+      assertSerializer(byteArrayOf(0), "450100")
+      assertSerializer(byteArrayOf(1, 16, 0, 4, 2, 1), "4506011000040201")
+      assertSerializer(
+         ByteArray(255),
+         "45ff" + "00".repeat(255)
+      )
+      assertSerializer(
+         ByteArray(256),
+         "460100" + "00".repeat(256)
+      )
    }
 
    @Test
