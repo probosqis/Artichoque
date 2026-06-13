@@ -218,10 +218,9 @@ class SerializerTest {
       ) {
          val buffer = Buffer()
 
-         serializeSignedIntegerSequence(
-            integerSequence.asSequence(),
-            buffer
-         )
+         for (value in integerSequence) {
+            buffer.writeSignedLongSequenceValue(value)
+         }
 
          assertEquals(
             expectedBytes,
