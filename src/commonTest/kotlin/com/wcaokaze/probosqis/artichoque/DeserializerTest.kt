@@ -234,7 +234,7 @@ class DeserializerTest {
             .forEach(buffer::writeByte)
 
          val actual = List(expected.size) {
-            loadNextSignedIntegerSequenceValue(buffer)
+            buffer.readSignedLongSequenceValue()
          }
 
          assertEquals(expected.toList(), actual)

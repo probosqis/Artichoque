@@ -166,8 +166,8 @@ private fun deserializeBooleanArray(
       .toBooleanArray()
 }
 
-internal fun loadNextSignedIntegerSequenceValue(source: Source): Long {
-   val firstByte = source.readByte()
+internal fun Source.readSignedLongSequenceValue(): Long {
+   val firstByte = readByte()
    when (firstByte.inv().countLeadingZeroBits()) {
       0 -> {
          return if (firstByte.toInt() and 0x40 == 0) {
@@ -177,64 +177,64 @@ internal fun loadNextSignedIntegerSequenceValue(source: Source): Long {
          }
       }
       1 -> {
-         val secondByte = source.readByte()
+         val secondByte = readByte()
          return if (firstByte.toInt() and 0x20 == 0) {
-            (firstByte.toLong() and 0x3f shl 8) or (secondByte.toLong() and 0xff)
+            (firstByte.toLong() and 0x3fL shl 8) or (secondByte.toLong() and 0xffL)
          } else {
-            (firstByte.toLong()          shl 8) or (secondByte.toLong() and 0xff) or (-1L shl 14)
+            (firstByte.toLong()           shl 8) or (secondByte.toLong() and 0xffL) or (-1L shl 14)
          }
       }
       2 -> {
-         val secondBytes = source.readShort()
+         val secondBytes = readShort()
          return if (firstByte.toInt() and 0x10 == 0) {
-            (firstByte.toLong() and 0x1f shl 16) or (secondBytes.toLong() and 0xffff)
+            (firstByte.toLong() and 0x1fL shl 16) or (secondBytes.toLong() and 0xffffL)
          } else {
-            (firstByte.toLong()          shl 16) or (secondBytes.toLong() and 0xffff) or (-1L shl 21)
+            (firstByte.toLong()           shl 16) or (secondBytes.toLong() and 0xffffL) or (-1L shl 21)
          }
       }
       3 -> {
-         val secondByte = source.readByte()
-         val thirdBytes = source.readShort()
+         val secondByte = readByte()
+         val thirdBytes = readShort()
          return if (firstByte.toInt() and 0x08 == 0) {
-            (firstByte.toLong() and 0x0f shl 24) or (secondByte.toLong() and 0xff shl 16) or (thirdBytes.toLong() and 0xffff)
+            (firstByte.toLong() and 0x0fL shl 24) or (secondByte.toLong() and 0xffL shl 16) or (thirdBytes.toLong() and 0xffffL)
          } else {
-            (firstByte.toLong()          shl 24) or (secondByte.toLong() and 0xff shl 16) or (thirdBytes.toLong() and 0xffff) or (-1L shl 28)
+            (firstByte.toLong()           shl 24) or (secondByte.toLong() and 0xffL shl 16) or (thirdBytes.toLong() and 0xffffL) or (-1L shl 28)
          }
       }
       4 -> {
-         val secondBytes = source.readInt()
+         val secondBytes = readInt()
          return if (firstByte.toInt() and 0x04 == 0) {
-            (firstByte.toLong() and 0x07 shl 32) or (secondBytes.toLong() and 0xffffffff)
+            (firstByte.toLong() and 0x07L shl 32) or (secondBytes.toLong() and 0xffffffffL)
          } else {
-            (firstByte.toLong()          shl 32) or (secondBytes.toLong() and 0xffffffff) or (-1L shl 35)
+            (firstByte.toLong()           shl 32) or (secondBytes.toLong() and 0xffffffffL) or (-1L shl 35)
          }
       }
       5 -> {
-         val secondByte = source.readByte()
-         val thirdBytes = source.readInt()
+         val secondByte = readByte()
+         val thirdBytes = readInt()
          return if (firstByte.toInt() and 0x02 == 0) {
-            (firstByte.toLong() and 0x03 shl 40) or (secondByte.toLong() and 0xff shl 32) or (thirdBytes.toLong() and 0xffffffff)
+            (firstByte.toLong() and 0x03L shl 40) or (secondByte.toLong() and 0xffL shl 32) or (thirdBytes.toLong() and 0xffffffffL)
          } else {
-            (firstByte.toLong()          shl 40) or (secondByte.toLong() and 0xff shl 32) or (thirdBytes.toLong() and 0xffffffff) or (-1L shl 42)
+            (firstByte.toLong()           shl 40) or (secondByte.toLong() and 0xffL shl 32) or (thirdBytes.toLong() and 0xffffffffL) or (-1L shl 42)
          }
       }
       6 -> {
-         val secondBytes = source.readShort()
-         val thirdBytes = source.readInt()
+         val secondBytes = readShort()
+         val thirdBytes = readInt()
          return if (firstByte.toInt() and 0x01 == 0) {
-            (firstByte.toLong() and 0x01 shl 48) or (secondBytes.toLong() and 0xffff shl 32) or (thirdBytes.toLong() and 0xffffffff)
+            (firstByte.toLong() and 0x01L shl 48) or (secondBytes.toLong() and 0xffffL shl 32) or (thirdBytes.toLong() and 0xffffffffL)
          } else {
-            (firstByte.toLong()          shl 48) or (secondBytes.toLong() and 0xffff shl 32) or (thirdBytes.toLong() and 0xffffffff) or (-1L shl 49)
+            (firstByte.toLong()           shl 48) or (secondBytes.toLong() and 0xffffL shl 32) or (thirdBytes.toLong() and 0xffffffffL) or (-1L shl 49)
          }
       }
       7 -> {
-         val secondByte = source.readByte()
-         val thirdBytes = source.readShort()
-         val fourthBytes = source.readInt()
-         return (secondByte.toLong() shl 48) or (thirdBytes.toLong() and 0xffff shl 32) or (fourthBytes.toLong() and 0xffffffff)
+         val secondByte = readByte()
+         val thirdBytes = readShort()
+         val fourthBytes = readInt()
+         return (secondByte.toLong() shl 48) or (thirdBytes.toLong() and 0xffffL shl 32) or (fourthBytes.toLong() and 0xffffffffL)
       }
       else -> {
-         return source.readLong()
+         return readLong()
       }
    }
 }
