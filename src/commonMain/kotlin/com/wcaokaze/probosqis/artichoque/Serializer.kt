@@ -315,22 +315,22 @@ internal fun serialize(value: Any?, into: Sink) {
             }
             size <= 0xff -> {
                into.writeByte(0x40)
-               serialize1ByteInt(size, into)
+               into.writeIntAs1Byte(size)
                serializeBooleanArray(value, into)
             }
             size <= 0xffff -> {
                into.writeByte(0x41)
-               serialize2BytesInt(size, into)
+               into.writeIntAs2Bytes(size)
                serializeBooleanArray(value, into)
             }
             size <= 0xffffff -> {
                into.writeByte(0x42)
-               serialize3BytesInt(size, into)
+               into.writeIntAs3Bytes(size)
                serializeBooleanArray(value, into)
             }
             else -> {
                into.writeByte(0x43)
-               serialize4BytesInt(size, into)
+               into.writeInt(size)
                serializeBooleanArray(value, into)
             }
          }
@@ -343,22 +343,22 @@ internal fun serialize(value: Any?, into: Sink) {
             }
             size <= 0xff -> {
                into.writeByte(0x45)
-               serialize1ByteInt(size, into)
+               into.writeIntAs1Byte(size)
                into.write(value)
             }
             size <= 0xffff -> {
                into.writeByte(0x46)
-               serialize2BytesInt(size, into)
+               into.writeIntAs2Bytes(size)
                into.write(value)
             }
             size <= 0xffffff -> {
                into.writeByte(0x47)
-               serialize3BytesInt(size, into)
+               into.writeIntAs3Bytes(size)
                into.write(value)
             }
             else -> {
                into.writeByte(0x48)
-               serialize4BytesInt(size, into)
+               into.writeInt(size)
                into.write(value)
             }
          }
@@ -368,24 +368,19 @@ internal fun serialize(value: Any?, into: Sink) {
 }
 
 /** 符号なし1バイトで表現可能な0xffまでのInt値をシリアライズする */
-private fun serialize1ByteInt(value: Int, into: Sink) {
-   into.writeUByte(value.toUByte())
+private fun Sink.writeIntAs1Byte(value: Int) {
+   writeUByte(value.toUByte())
 }
 
 /** 符号なし2バイトで表現可能な0xffffまでのInt値をシリアライズする */
-private fun serialize2BytesInt(value: Int, into: Sink) {
-   into.writeUShort(value.toUShort())
+private fun Sink.writeIntAs2Bytes(value: Int) {
+   writeUShort(value.toUShort())
 }
 
 /** 符号なし3バイトで表現可能な0xffffffまでのInt値をシリアライズする */
-private fun serialize3BytesInt(value: Int, into: Sink) {
-   into.writeUByte((value shr 16).toUByte())
-   into.writeUShort(value.toUShort())
-}
-
-/** 4バイトで表現可能な0x7fffffffまでのInt値をシリアライズする */
-private fun serialize4BytesInt(value: Int, into: Sink) {
-   into.writeInt(value)
+private fun Sink.writeIntAs3Bytes(value: Int) {
+   writeUByte((value shr 16).toUByte())
+   writeUShort(value.toUShort())
 }
 
 private fun serializeBooleanArray(value: BooleanArray, into: Sink) {

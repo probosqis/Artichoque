@@ -99,36 +99,36 @@ internal fun deserialize(source: Source): Any? {
       0x3e -> return source.readULong()
       0x3f -> return BooleanArray(0)
       0x40 -> {
-         val size = deserialize1ByteInt(source)
+         val size = source.read1ByteAsInt()
          return deserializeBooleanArray(size, source)
       }
       0x41 -> {
-         val size = deserialize2BytesInt(source)
+         val size = source.read2BytesAsInt()
          return deserializeBooleanArray(size, source)
       }
       0x42 -> {
-         val size = deserialize3BytesInt(source)
+         val size = source.read3BytesAsInt()
          return deserializeBooleanArray(size, source)
       }
       0x43 -> {
-         val size = deserialize4BytesInt(source)
+         val size = source.readInt()
          return deserializeBooleanArray(size, source)
       }
       0x44 -> return ByteArray(0)
       0x45 -> {
-         val size = deserialize1ByteInt(source)
+         val size = source.read1ByteAsInt()
          return source.readByteArray(size)
       }
       0x46 -> {
-         val size = deserialize2BytesInt(source)
+         val size = source.read2BytesAsInt()
          return source.readByteArray(size)
       }
       0x47 -> {
-         val size = deserialize3BytesInt(source)
+         val size = source.read3BytesAsInt()
          return source.readByteArray(size)
       }
       0x48 -> {
-         val size = deserialize4BytesInt(source)
+         val size = source.readInt()
          return source.readByteArray(size)
       }
       else -> TODO()
@@ -136,20 +136,16 @@ internal fun deserialize(source: Source): Any? {
 }
 
 /** 1バイト読み込み符号なし整数と解釈してInt値をデシリアライズする */
-private fun deserialize1ByteInt(source: Source): Int
-   = source.readUByte().toInt()
+private fun Source.read1ByteAsInt(): Int
+   = readUByte().toInt()
 
 /** 2バイト読み込み符号なし整数と解釈してInt値をデシリアライズする */
-private fun deserialize2BytesInt(source: Source): Int
-   = source.readUShort().toInt()
+private fun Source.read2BytesAsInt(): Int
+   = readUShort().toInt()
 
 /** 3バイト読み込み符号なし整数と解釈してInt値をデシリアライズする */
-private fun deserialize3BytesInt(source: Source): Int
-   = source.readUByte().toInt() shl 16 or source.readUShort().toInt()
-
-/** 4バイト読み込みInt値をデシリアライズする */
-private fun deserialize4BytesInt(source: Source): Int
-   = source.readInt()
+private fun Source.read3BytesAsInt(): Int
+   = readUByte().toInt() shl 16 or readUShort().toInt()
 
 private fun deserializeBooleanArray(
    elementCount: Int,
