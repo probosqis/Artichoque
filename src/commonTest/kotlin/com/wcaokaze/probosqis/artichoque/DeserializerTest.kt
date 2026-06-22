@@ -223,7 +223,7 @@ class DeserializerTest {
 
    @Test
    fun deserializeSignedIntegerSequence() {
-      fun assertIntegerSequenceDeserializer(
+      fun assertLongSequenceDeserializer(
          serializedBytes: String,
          vararg expected: Long
       ) {
@@ -240,92 +240,92 @@ class DeserializerTest {
          assertEquals(expected.toList(), actual)
       }
 
-      assertIntegerSequenceDeserializer(
+      assertLongSequenceDeserializer(
          "00",
          0L
       )
 
-      assertIntegerSequenceDeserializer(
+      assertLongSequenceDeserializer(
          "3f",
          63L
       )
 
-      assertIntegerSequenceDeserializer(
+      assertLongSequenceDeserializer(
          "8040",
          64L
       )
 
-      assertIntegerSequenceDeserializer(
+      assertLongSequenceDeserializer(
          "9fff",
          8191L
       )
 
-      assertIntegerSequenceDeserializer(
+      assertLongSequenceDeserializer(
          "c02000",
          8192L
       )
 
-      assertIntegerSequenceDeserializer(
+      assertLongSequenceDeserializer(
          "cfffff",
          1048575L
       )
 
-      assertIntegerSequenceDeserializer(
+      assertLongSequenceDeserializer(
          "e0100000",
          1048576L
       )
 
-      assertIntegerSequenceDeserializer(
+      assertLongSequenceDeserializer(
          "e7ffffff",
          134217727L
       )
 
-      assertIntegerSequenceDeserializer(
+      assertLongSequenceDeserializer(
          "f008000000",
          134217728L
       )
 
-      assertIntegerSequenceDeserializer(
+      assertLongSequenceDeserializer(
          "f3ffffffff",
          17179869183L
       )
 
-      assertIntegerSequenceDeserializer(
+      assertLongSequenceDeserializer(
          "f80400000000",
          17179869184L
       )
 
-      assertIntegerSequenceDeserializer(
+      assertLongSequenceDeserializer(
          "f9ffffffffff",
          2199023255551L
       )
 
-      assertIntegerSequenceDeserializer(
+      assertLongSequenceDeserializer(
          "fc020000000000",
          2199023255552L
       )
 
-      assertIntegerSequenceDeserializer(
+      assertLongSequenceDeserializer(
          "fcffffffffffff",
          281474976710655L
       )
 
-      assertIntegerSequenceDeserializer(
+      assertLongSequenceDeserializer(
          "fe01000000000000",
          281474976710656L
       )
 
-      assertIntegerSequenceDeserializer(
+      assertLongSequenceDeserializer(
          "fe7fffffffffffff",
          36028797018963967L
       )
 
-      assertIntegerSequenceDeserializer(
+      assertLongSequenceDeserializer(
          "ff0080000000000000",
          36028797018963968L
       )
 
-      assertIntegerSequenceDeserializer(
+      assertLongSequenceDeserializer(
          "ff7fffffffffffffff",
          9223372036854775807L
       )
@@ -333,7 +333,7 @@ class DeserializerTest {
       // value:  0b(..1111)_11111111
       // mask:   0b         0xxxxxxx
       // result: 0b         01111111
-      assertIntegerSequenceDeserializer(
+      assertLongSequenceDeserializer(
          "7f",
          -1L
       )
@@ -341,7 +341,7 @@ class DeserializerTest {
       // value:  0b(..1111)_11000000
       // mask:   0b         0xxxxxxx
       // result: 0b         01000000
-      assertIntegerSequenceDeserializer(
+      assertLongSequenceDeserializer(
          "40",
          -64L
       )
@@ -349,7 +349,7 @@ class DeserializerTest {
       // value:  0b(..1111)_11111111_10111111
       // mask:   0b         10xxxxxx_xxxxxxxx
       // result: 0b         10111111_10111111
-      assertIntegerSequenceDeserializer(
+      assertLongSequenceDeserializer(
          "bfbf",
          -65L
       )
@@ -357,7 +357,7 @@ class DeserializerTest {
       // value:  0b(..1111)_11100000_00000000
       // mask:   0b         10xxxxxx_xxxxxxxx
       // result: 0b         10100000_00000000
-      assertIntegerSequenceDeserializer(
+      assertLongSequenceDeserializer(
          "a000",
          -8192L
       )
@@ -365,7 +365,7 @@ class DeserializerTest {
       // value:  0b(..1111)_11111111_11011111_11111111
       // mask:   0b         110xxxxx_xxxxxxxx_xxxxxxxx
       // result: 0b         11011111_11011111_11111111
-      assertIntegerSequenceDeserializer(
+      assertLongSequenceDeserializer(
          "dfdfff",
          -8193L
       )
@@ -373,7 +373,7 @@ class DeserializerTest {
       // value:  0b(..1111)_11110000_00000000_00000000
       // mask:   0b         110xxxxx_xxxxxxxx_xxxxxxxx
       // result: 0b         11010000_00000000_00000000
-      assertIntegerSequenceDeserializer(
+      assertLongSequenceDeserializer(
          "d00000",
          -1048576L
       )
@@ -381,7 +381,7 @@ class DeserializerTest {
       // value:  0b(..1111)_11111111_11101111_11111111_11111111
       // mask:   0b         1110xxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx
       // result: 0b         11101111_11101111_11111111_11111111
-      assertIntegerSequenceDeserializer(
+      assertLongSequenceDeserializer(
          "efefffff",
          -1048577L
       )
@@ -389,7 +389,7 @@ class DeserializerTest {
       // value:  0b(..1111)_11111000_00000000_00000000_00000000
       // mask:   0b         1110xxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx
       // result: 0b         11101000_00000000_00000000_00000000
-      assertIntegerSequenceDeserializer(
+      assertLongSequenceDeserializer(
          "e8000000",
          -134217728L
       )
@@ -397,7 +397,7 @@ class DeserializerTest {
       // value:  0b(..1111)_11111111_11110111_11111111_11111111_11111111
       // mask:   0b         11110xxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx
       // result: 0b         11110111_11110111_11111111_11111111_11111111
-      assertIntegerSequenceDeserializer(
+      assertLongSequenceDeserializer(
          "f7f7ffffff",
          -134217729L
       )
@@ -405,86 +405,86 @@ class DeserializerTest {
       // value:  0b(..1111)_11111100_00000000_00000000_00000000_00000000
       // mask:   0b         11110xxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx
       // result: 0b         11110100_00000000_00000000_00000000_00000000
-      assertIntegerSequenceDeserializer(
+      assertLongSequenceDeserializer(
          "f400000000",
-         -17179869184
+         -17179869184L
       )
 
       // value:  0b(..1111)_11111111_11111011_11111111_11111111_11111111_11111111
       // mask:   0b         111110xx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx
       // result: 0b         11111011_11111011_11111111_11111111_11111111_11111111
-      assertIntegerSequenceDeserializer(
+      assertLongSequenceDeserializer(
          "fbfbffffffff",
-         -17179869185
+         -17179869185L
       )
 
       // value:  0b(..1111)_11111110_00000000_00000000_00000000_00000000_00000000
       // mask:   0b         111110xx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx
       // result: 0b         11111010_00000000_00000000_00000000_00000000_00000000
-      assertIntegerSequenceDeserializer(
+      assertLongSequenceDeserializer(
          "fa0000000000",
-         -2199023255552
+         -2199023255552L
       )
 
       // value:  0b(..1111)_11111111_11111101_11111111_11111111_11111111_11111111_11111111
       // mask:   0b         1111110x_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx
       // result: 0b         11111101_11111101_11111111_11111111_11111111_11111111_11111111
-      assertIntegerSequenceDeserializer(
+      assertLongSequenceDeserializer(
          "fdfdffffffffff",
-         -2199023255553
+         -2199023255553L
       )
 
       // value:  0b(..1111)_11111111_00000000_00000000_00000000_00000000_00000000_00000000
       // mask:   0b         1111110x_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx
       // result: 0b         11111101_00000000_00000000_00000000_00000000_00000000_00000000
-      assertIntegerSequenceDeserializer(
+      assertLongSequenceDeserializer(
          "fd000000000000",
-         -281474976710656
+         -281474976710656L
       )
 
       // value:  0b11111111_11111111_11111110_11111111_11111111_11111111_11111111_11111111_11111111
       // mask:   0b         11111110_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx
       // result: 0b         11111110_11111110_11111111_11111111_11111111_11111111_11111111_11111111
-      assertIntegerSequenceDeserializer(
+      assertLongSequenceDeserializer(
          "fefeffffffffffff",
-         -281474976710657
+         -281474976710657L
       )
 
       // value:  0b11111111_11111111_10000000_00000000_00000000_00000000_00000000_00000000_00000000
       // mask:   0b         11111110_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx
       // result: 0b         11111110_10000000_00000000_00000000_00000000_00000000_00000000_00000000
-      assertIntegerSequenceDeserializer(
+      assertLongSequenceDeserializer(
          "fe80000000000000",
-         -36028797018963968
+         -36028797018963968L
       )
 
       // value:  0b         11111111_01111111_11111111_11111111_11111111_11111111_11111111_11111111
       // mask:   0b11111111_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx
       // result: 0b11111111_11111111_01111111_11111111_11111111_11111111_11111111_11111111_11111111
-      assertIntegerSequenceDeserializer(
+      assertLongSequenceDeserializer(
          "ffff7fffffffffffff",
-         -36028797018963969
+         -36028797018963969L
       )
 
       // value:  0b         10000000_00000000_00000000_00000000_00000000_00000000_00000000_00000000
       // mask:   0b11111111_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx
       // result: 0b11111111_10000000_00000000_00000000_00000000_00000000_00000000_00000000_00000000
-      assertIntegerSequenceDeserializer(
+      assertLongSequenceDeserializer(
          "ff8000000000000000",
          Long.MIN_VALUE
       )
 
-      assertIntegerSequenceDeserializer(
+      assertLongSequenceDeserializer(
          "000102",
          0L, 1L, 2L
       )
 
-      assertIntegerSequenceDeserializer(
+      assertLongSequenceDeserializer(
          "007f7e",
          0L, -1L, -2L
       )
 
-      assertIntegerSequenceDeserializer(
+      assertLongSequenceDeserializer(
          "007f3f408040bfbf",
          0L, -1L, 63L, -64L, 64L, -65L
       )
