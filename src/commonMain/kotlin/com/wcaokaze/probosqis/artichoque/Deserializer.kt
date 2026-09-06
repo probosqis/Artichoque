@@ -132,6 +132,23 @@ internal fun deserialize(source: Source): Any? {
          val size = source.readInt()
          return source.readByteArray(size)
       }
+      0x49 -> return ShortArray(0)
+      0x4a -> {
+         val size = source.read1ByteAsInt()
+         return source.readShortArraySequence(size)
+      }
+      0x4b -> {
+         val size = source.read2BytesAsInt()
+         return source.readShortArraySequence(size)
+      }
+      0x4c -> {
+         val size = source.read3BytesAsInt()
+         return source.readShortArraySequence(size)
+      }
+      0x4d -> {
+         val size = source.readInt()
+         return source.readShortArraySequence(size)
+      }
       else -> TODO()
    }
 }
@@ -161,6 +178,14 @@ private fun deserializeBooleanArray(
       }
       .take(elementCount)
       .toBooleanArray()
+}
+
+private fun Source.readShortArraySequence(elementCount: Int): ShortArray {
+   return ShortArray(elementCount) {
+      readSignedIntSequenceValue()
+         .also { check(it <= 0xffff) }
+         .toShort()
+   }
 }
 
 internal fun Source.readSignedIntSequenceValue(): Int {

@@ -199,7 +199,7 @@ class SerializerTest {
 
       assertSerializer(byteArrayOf(), "44")
       assertSerializer(byteArrayOf(0), "450100")
-      assertSerializer(byteArrayOf(1, 16, 0, 4, 2, 1), "4506011000040201")
+      assertSerializer(byteArrayOf(1, 16, 0, 64, 2, -2, -65), "45070110004002febf")
       assertSerializer(
          ByteArray(255),
          "45ff" + "00".repeat(255)
@@ -207,6 +207,18 @@ class SerializerTest {
       assertSerializer(
          ByteArray(256),
          "460100" + "00".repeat(256)
+      )
+
+      assertSerializer(shortArrayOf(), "49")
+      assertSerializer(shortArrayOf(0), "4a0100")
+      assertSerializer(shortArrayOf(1, 16, 0, 64, 2, -2, -65), "4a070110008040027ebfbf")
+      assertSerializer(
+         ShortArray(255),
+         "4aff" + "00".repeat(255)
+      )
+      assertSerializer(
+         ShortArray(256),
+         "4b0100" + "00".repeat(256)
       )
    }
 
