@@ -212,6 +212,22 @@ class SerializerTest {
 
    @Test
    fun serializeSignedIntegerSequence() {
+      fun assertIntSequenceSerializer(
+         expectedBytes: String,
+         vararg integerSequence: Int
+      ) {
+         val buffer = Buffer()
+
+         for (value in integerSequence) {
+            buffer.writeSignedIntSequenceValue(value)
+         }
+
+         assertEquals(
+            expectedBytes,
+            buffer.readByteArray().toHexString()
+         )
+      }
+
       fun assertLongSequenceSerializer(
          expectedBytes: String,
          vararg integerSequence: Long
@@ -233,50 +249,34 @@ class SerializerTest {
          integerSequence = LongArray(0)
       )
 
-      assertLongSequenceSerializer(
-         "00",
-         0L
-      )
+      assertIntSequenceSerializer ("00", 0)
+      assertLongSequenceSerializer("00", 0L)
 
-      assertLongSequenceSerializer(
-         "3f",
-         63L
-      )
+      assertIntSequenceSerializer ("3f", 63)
+      assertLongSequenceSerializer("3f", 63L)
 
-      assertLongSequenceSerializer(
-         "8040",
-         64L
-      )
+      assertIntSequenceSerializer ("8040", 64)
+      assertLongSequenceSerializer("8040", 64L)
 
-      assertLongSequenceSerializer(
-         "9fff",
-         8191L
-      )
+      assertIntSequenceSerializer ("9fff", 8191)
+      assertLongSequenceSerializer("9fff", 8191L)
 
-      assertLongSequenceSerializer(
-         "c02000",
-         8192L
-      )
+      assertIntSequenceSerializer ("c02000", 8192)
+      assertLongSequenceSerializer("c02000", 8192L)
 
-      assertLongSequenceSerializer(
-         "cfffff",
-         1048575L
-      )
+      assertIntSequenceSerializer ("cfffff", 1048575)
+      assertLongSequenceSerializer("cfffff", 1048575L)
 
-      assertLongSequenceSerializer(
-         "e0100000",
-         1048576L
-      )
+      assertIntSequenceSerializer ("e0100000", 1048576)
+      assertLongSequenceSerializer("e0100000", 1048576L)
 
-      assertLongSequenceSerializer(
-         "e7ffffff",
-         134217727L
-      )
+      assertIntSequenceSerializer ("e7ffffff", 134217727)
+      assertLongSequenceSerializer("e7ffffff", 134217727L)
 
-      assertLongSequenceSerializer(
-         "f008000000",
-         134217728L
-      )
+      assertIntSequenceSerializer ("f008000000", 134217728)
+      assertLongSequenceSerializer("f008000000", 134217728L)
+
+      assertIntSequenceSerializer("f07fffffff", Int.MAX_VALUE)
 
       assertLongSequenceSerializer(
          "f3ffffffff",
@@ -326,81 +326,68 @@ class SerializerTest {
       // value:  0b(..1111)_11111111
       // mask:   0b         0xxxxxxx
       // result: 0b         01111111
-      assertLongSequenceSerializer(
-         "7f",
-         -1L
-      )
+      assertIntSequenceSerializer ("7f", -1)
+      assertLongSequenceSerializer("7f", -1L)
 
       // value:  0b(..1111)_11000000
       // mask:   0b         0xxxxxxx
       // result: 0b         01000000
-      assertLongSequenceSerializer(
-         "40",
-         -64L
-      )
+      assertIntSequenceSerializer ("40", -64)
+      assertLongSequenceSerializer("40", -64L)
 
       // value:  0b(..1111)_11111111_10111111
       // mask:   0b         10xxxxxx_xxxxxxxx
       // result: 0b         10111111_10111111
-      assertLongSequenceSerializer(
-         "bfbf",
-         -65L
-      )
+      assertIntSequenceSerializer ("bfbf", -65)
+      assertLongSequenceSerializer("bfbf", -65L)
 
       // value:  0b(..1111)_11100000_00000000
       // mask:   0b         10xxxxxx_xxxxxxxx
       // result: 0b         10100000_00000000
-      assertLongSequenceSerializer(
-         "a000",
-         -8192L
-      )
+      assertIntSequenceSerializer ("a000", -8192)
+      assertLongSequenceSerializer("a000", -8192L)
 
       // value:  0b(..1111)_11111111_11011111_11111111
       // mask:   0b         110xxxxx_xxxxxxxx_xxxxxxxx
       // result: 0b         11011111_11011111_11111111
-      assertLongSequenceSerializer(
-         "dfdfff",
-         -8193L
-      )
+      assertIntSequenceSerializer ("dfdfff", -8193)
+      assertLongSequenceSerializer("dfdfff", -8193L)
 
       // value:  0b(..1111)_11110000_00000000_00000000
       // mask:   0b         110xxxxx_xxxxxxxx_xxxxxxxx
       // result: 0b         11010000_00000000_00000000
-      assertLongSequenceSerializer(
-         "d00000",
-         -1048576L
-      )
+      assertIntSequenceSerializer ("d00000", -1048576)
+      assertLongSequenceSerializer("d00000", -1048576L)
 
       // value:  0b(..1111)_11111111_11101111_11111111_11111111
       // mask:   0b         1110xxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx
       // result: 0b         11101111_11101111_11111111_11111111
-      assertLongSequenceSerializer(
-         "efefffff",
-         -1048577L
-      )
+      assertIntSequenceSerializer ("efefffff", -1048577)
+      assertLongSequenceSerializer("efefffff", -1048577L)
 
       // value:  0b(..1111)_11111000_00000000_00000000_00000000
       // mask:   0b         1110xxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx
       // result: 0b         11101000_00000000_00000000_00000000
-      assertLongSequenceSerializer(
-         "e8000000",
-         -134217728L
-      )
+      assertIntSequenceSerializer ("e8000000", -134217728)
+      assertLongSequenceSerializer("e8000000", -134217728L)
 
       // value:  0b(..1111)_11111111_11110111_11111111_11111111_11111111
       // mask:   0b         11110xxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx
       // result: 0b         11110111_11110111_11111111_11111111_11111111
-      assertLongSequenceSerializer(
-         "f7f7ffffff",
-         -134217729L
-      )
+      assertIntSequenceSerializer ("f7f7ffffff", -134217729)
+      assertLongSequenceSerializer("f7f7ffffff", -134217729L)
+
+      // value:  0b(..1111)_11111111_10000000_00000000_00000000_00000000
+      // mask:   0b         11110xxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx
+      // result: 0b         11110111_10000000_00000000_00000000_00000000
+      assertIntSequenceSerializer("f780000000", Int.MIN_VALUE)
 
       // value:  0b(..1111)_11111100_00000000_00000000_00000000_00000000
       // mask:   0b         11110xxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx
       // result: 0b         11110100_00000000_00000000_00000000_00000000
       assertLongSequenceSerializer(
          "f400000000",
-         -17179869184
+         -17179869184L
       )
 
       // value:  0b(..1111)_11111111_11111011_11111111_11111111_11111111_11111111
@@ -408,7 +395,7 @@ class SerializerTest {
       // result: 0b         11111011_11111011_11111111_11111111_11111111_11111111
       assertLongSequenceSerializer(
          "fbfbffffffff",
-         -17179869185
+         -17179869185L
       )
 
       // value:  0b(..1111)_11111110_00000000_00000000_00000000_00000000_00000000
@@ -416,7 +403,7 @@ class SerializerTest {
       // result: 0b         11111010_00000000_00000000_00000000_00000000_00000000
       assertLongSequenceSerializer(
          "fa0000000000",
-         -2199023255552
+         -2199023255552L
       )
 
       // value:  0b(..1111)_11111111_11111101_11111111_11111111_11111111_11111111_11111111
@@ -424,7 +411,7 @@ class SerializerTest {
       // result: 0b         11111101_11111101_11111111_11111111_11111111_11111111_11111111
       assertLongSequenceSerializer(
          "fdfdffffffffff",
-         -2199023255553
+         -2199023255553L
       )
 
       // value:  0b(..1111)_11111111_00000000_00000000_00000000_00000000_00000000_00000000
@@ -432,7 +419,7 @@ class SerializerTest {
       // result: 0b         11111101_00000000_00000000_00000000_00000000_00000000_00000000
       assertLongSequenceSerializer(
          "fd000000000000",
-         -281474976710656
+         -281474976710656L
       )
 
       // value:  0b11111111_11111111_11111110_11111111_11111111_11111111_11111111_11111111_11111111
@@ -440,7 +427,7 @@ class SerializerTest {
       // result: 0b         11111110_11111110_11111111_11111111_11111111_11111111_11111111_11111111
       assertLongSequenceSerializer(
          "fefeffffffffffff",
-         -281474976710657
+         -281474976710657L
       )
 
       // value:  0b11111111_11111111_10000000_00000000_00000000_00000000_00000000_00000000_00000000
@@ -448,7 +435,7 @@ class SerializerTest {
       // result: 0b         11111110_10000000_00000000_00000000_00000000_00000000_00000000_00000000
       assertLongSequenceSerializer(
          "fe80000000000000",
-         -36028797018963968
+         -36028797018963968L
       )
 
       // value:  0b         11111111_01111111_11111111_11111111_11111111_11111111_11111111_11111111
@@ -456,7 +443,7 @@ class SerializerTest {
       // result: 0b11111111_11111111_01111111_11111111_11111111_11111111_11111111_11111111_11111111
       assertLongSequenceSerializer(
          "ffff7fffffffffffff",
-         -36028797018963969
+         -36028797018963969L
       )
 
       // value:  0b         10000000_00000000_00000000_00000000_00000000_00000000_00000000_00000000

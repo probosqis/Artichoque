@@ -20,6 +20,7 @@ import kotlinx.io.Buffer
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFails
 import kotlin.test.assertIs
 
 class DeserializerTest {
@@ -223,15 +224,38 @@ class DeserializerTest {
 
    @Test
    fun deserializeSignedIntegerSequence() {
+      fun createBuffer(bytes: String) = Buffer().also {
+         bytes
+            .chunked(2)
+            .map { it.toInt(16).toByte() }
+            .forEach(it::writeByte)
+      }
+
+      fun assertIntSequenceDeserializerFails(serializedBytes: String) {
+         val buffer = createBuffer(serializedBytes)
+         assertFails {
+            buffer.readSignedIntSequenceValue()
+         }
+      }
+
+      fun assertIntSequenceDeserializer(
+         serializedBytes: String,
+         vararg expected: Int
+      ) {
+         val buffer = createBuffer(serializedBytes)
+
+         val actual = List(expected.size) {
+            buffer.readSignedIntSequenceValue()
+         }
+
+         assertEquals(expected.toList(), actual)
+      }
+
       fun assertLongSequenceDeserializer(
          serializedBytes: String,
          vararg expected: Long
       ) {
-         val buffer = Buffer()
-         serializedBytes
-            .chunked(2)
-            .map { it.toInt(16).toByte() }
-            .forEach(buffer::writeByte)
+         val buffer = createBuffer(serializedBytes)
 
          val actual = List(expected.size) {
             buffer.readSignedLongSequenceValue()
@@ -240,55 +264,40 @@ class DeserializerTest {
          assertEquals(expected.toList(), actual)
       }
 
-      assertLongSequenceDeserializer(
-         "00",
-         0L
-      )
+      assertIntSequenceDeserializer ("00", 0)
+      assertLongSequenceDeserializer("00", 0L)
 
-      assertLongSequenceDeserializer(
-         "3f",
-         63L
-      )
+      assertIntSequenceDeserializer ("3f", 63)
+      assertLongSequenceDeserializer("3f", 63L)
 
-      assertLongSequenceDeserializer(
-         "8040",
-         64L
-      )
+      assertIntSequenceDeserializer ("8040", 64)
+      assertLongSequenceDeserializer("8040", 64L)
 
-      assertLongSequenceDeserializer(
-         "9fff",
-         8191L
-      )
+      assertIntSequenceDeserializer ("9fff", 8191)
+      assertLongSequenceDeserializer("9fff", 8191L)
 
-      assertLongSequenceDeserializer(
-         "c02000",
-         8192L
-      )
+      assertIntSequenceDeserializer ("c02000", 8192)
+      assertLongSequenceDeserializer("c02000", 8192L)
 
-      assertLongSequenceDeserializer(
-         "cfffff",
-         1048575L
-      )
+      assertIntSequenceDeserializer ("cfffff", 1048575)
+      assertLongSequenceDeserializer("cfffff", 1048575L)
 
-      assertLongSequenceDeserializer(
-         "e0100000",
-         1048576L
-      )
+      assertIntSequenceDeserializer ("e0100000", 1048576)
+      assertLongSequenceDeserializer("e0100000", 1048576L)
 
-      assertLongSequenceDeserializer(
-         "e7ffffff",
-         134217727L
-      )
+      assertIntSequenceDeserializer ("e7ffffff", 134217727)
+      assertLongSequenceDeserializer("e7ffffff", 134217727L)
 
-      assertLongSequenceDeserializer(
-         "f008000000",
-         134217728L
-      )
+      assertIntSequenceDeserializer ("f008000000", 134217728)
+      assertLongSequenceDeserializer("f008000000", 134217728L)
 
-      assertLongSequenceDeserializer(
-         "f3ffffffff",
-         17179869183L
-      )
+      assertIntSequenceDeserializer("f07fffffff", Int.MAX_VALUE)
+      assertIntSequenceDeserializerFails("f080000000")
+
+      assertIntSequenceDeserializerFails("f3ffffffff")
+      assertLongSequenceDeserializer    ("f3ffffffff", 17179869183L)
+
+      assertIntSequenceDeserializerFails("f80000000000")
 
       assertLongSequenceDeserializer(
          "f80400000000",
@@ -333,82 +342,72 @@ class DeserializerTest {
       // value:  0b(..1111)_11111111
       // mask:   0b         0xxxxxxx
       // result: 0b         01111111
-      assertLongSequenceDeserializer(
-         "7f",
-         -1L
-      )
+      assertIntSequenceDeserializer ("7f", -1)
+      assertLongSequenceDeserializer("7f", -1L)
 
       // value:  0b(..1111)_11000000
       // mask:   0b         0xxxxxxx
       // result: 0b         01000000
-      assertLongSequenceDeserializer(
-         "40",
-         -64L
-      )
+      assertIntSequenceDeserializer ("40", -64)
+      assertLongSequenceDeserializer("40", -64L)
 
       // value:  0b(..1111)_11111111_10111111
       // mask:   0b         10xxxxxx_xxxxxxxx
       // result: 0b         10111111_10111111
-      assertLongSequenceDeserializer(
-         "bfbf",
-         -65L
-      )
+      assertIntSequenceDeserializer ("bfbf", -65)
+      assertLongSequenceDeserializer("bfbf", -65L)
 
       // value:  0b(..1111)_11100000_00000000
       // mask:   0b         10xxxxxx_xxxxxxxx
       // result: 0b         10100000_00000000
-      assertLongSequenceDeserializer(
-         "a000",
-         -8192L
-      )
+      assertIntSequenceDeserializer ("a000", -8192)
+      assertLongSequenceDeserializer("a000", -8192L)
 
       // value:  0b(..1111)_11111111_11011111_11111111
       // mask:   0b         110xxxxx_xxxxxxxx_xxxxxxxx
       // result: 0b         11011111_11011111_11111111
-      assertLongSequenceDeserializer(
-         "dfdfff",
-         -8193L
-      )
+      assertIntSequenceDeserializer ("dfdfff", -8193)
+      assertLongSequenceDeserializer("dfdfff", -8193L)
 
       // value:  0b(..1111)_11110000_00000000_00000000
       // mask:   0b         110xxxxx_xxxxxxxx_xxxxxxxx
       // result: 0b         11010000_00000000_00000000
-      assertLongSequenceDeserializer(
-         "d00000",
-         -1048576L
-      )
+      assertIntSequenceDeserializer ("d00000", -1048576)
+      assertLongSequenceDeserializer("d00000", -1048576L)
 
       // value:  0b(..1111)_11111111_11101111_11111111_11111111
       // mask:   0b         1110xxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx
       // result: 0b         11101111_11101111_11111111_11111111
-      assertLongSequenceDeserializer(
-         "efefffff",
-         -1048577L
-      )
+      assertIntSequenceDeserializer ("efefffff", -1048577)
+      assertLongSequenceDeserializer("efefffff", -1048577L)
 
       // value:  0b(..1111)_11111000_00000000_00000000_00000000
       // mask:   0b         1110xxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx
       // result: 0b         11101000_00000000_00000000_00000000
-      assertLongSequenceDeserializer(
-         "e8000000",
-         -134217728L
-      )
+      assertIntSequenceDeserializer ("e8000000", -134217728)
+      assertLongSequenceDeserializer("e8000000", -134217728L)
 
       // value:  0b(..1111)_11111111_11110111_11111111_11111111_11111111
       // mask:   0b         11110xxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx
       // result: 0b         11110111_11110111_11111111_11111111_11111111
-      assertLongSequenceDeserializer(
-         "f7f7ffffff",
-         -134217729L
-      )
+      assertIntSequenceDeserializer ("f7f7ffffff", -134217729)
+      assertLongSequenceDeserializer("f7f7ffffff", -134217729L)
+
+      // value:  0b(..1111)_11111111_10000000_00000000_00000000_00000000
+      // mask:   0b         11110xxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx
+      // result: 0b         11110111_10000000_00000000_00000000_00000000
+      assertIntSequenceDeserializer("f780000000", Int.MIN_VALUE)
+
+      // value:  1b(..1111)_11111111_01111111_11111111_11111111_11111111
+      // mask:   0b         11110xxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx
+      // result: 1b         11110111_01111111_11111111_11111111_11111111
+      assertIntSequenceDeserializerFails("f77fffffff")
 
       // value:  0b(..1111)_11111100_00000000_00000000_00000000_00000000
       // mask:   0b         11110xxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx
       // result: 0b         11110100_00000000_00000000_00000000_00000000
-      assertLongSequenceDeserializer(
-         "f400000000",
-         -17179869184L
-      )
+      assertIntSequenceDeserializerFails("f400000000")
+      assertLongSequenceDeserializer    ("f400000000", -17179869184L)
 
       // value:  0b(..1111)_11111111_11111011_11111111_11111111_11111111_11111111
       // mask:   0b         111110xx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxx

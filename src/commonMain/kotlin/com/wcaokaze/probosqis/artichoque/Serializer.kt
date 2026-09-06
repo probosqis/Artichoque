@@ -398,6 +398,37 @@ private fun serializeBooleanArray(value: BooleanArray, into: Sink) {
       }
 }
 
+internal fun Sink.writeSignedIntSequenceValue(value: Int) {
+   when {
+      value >= -64 && value <= 63 -> {
+         writeByte((value and 0x7f).toByte())
+      }
+      value >= -8192 && value <= 8191 -> {
+         writeShort((value and 0x3fff or 0x8000).toShort())
+      }
+      value >= -1048576 && value <= 1048575 -> {
+         // write24bits(i and 0x1f_ffff or 0xc0_0000)
+         writeByte((value shr 16 and 0x1f or 0xc0).toByte())
+         writeShort(value.toShort())
+      }
+      value >= -134217728 && value <= 134217727 -> {
+         writeInt(value and 0x0fffffff or 0xe0000000.toInt())
+      }
+
+      // パターンが0b11110xxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxxであるため
+      // データが32ビット整数の場合、下位32ビットを除いた1バイト目は
+      // 0b11110000か0b11110111のいずれかに確定する。
+      value >= 0 -> {
+         writeByte(0xf0.toByte())
+         writeInt(value)
+      }
+      else -> {
+         writeByte(0xf7.toByte())
+         writeInt(value)
+      }
+   }
+}
+
 internal fun Sink.writeSignedLongSequenceValue(value: Long) {
    when {
       value >= -64L && value <= 63L -> {

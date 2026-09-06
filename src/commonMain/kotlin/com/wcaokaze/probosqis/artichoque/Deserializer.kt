@@ -16,6 +16,7 @@
 
 package com.wcaokaze.probosqis.artichoque
 
+import kotlinx.io.IOException
 import kotlinx.io.Source
 import kotlinx.io.readByteArray
 import kotlinx.io.readDouble
@@ -160,6 +161,73 @@ private fun deserializeBooleanArray(
       }
       .take(elementCount)
       .toBooleanArray()
+}
+
+internal fun Source.readSignedIntSequenceValue(): Int {
+   val firstByte = readByte()
+   when (firstByte.inv().countLeadingZeroBits()) {
+      0 -> {
+         return if (firstByte.toInt() and 0x40 == 0) {
+            firstByte.toInt()
+         } else {
+            firstByte.toInt() or (-1 shl 7)
+         }
+      }
+      1 -> {
+         val secondByte = readByte()
+         return if (firstByte.toInt() and 0x20 == 0) {
+            (firstByte.toInt() and 0x3f shl 8) or (secondByte.toInt() and 0xff)
+         } else {
+            (firstByte.toInt()          shl 8) or (secondByte.toInt() and 0xff) or (-1 shl 14)
+         }
+      }
+      2 -> {
+         val secondBytes = readShort()
+         return if (firstByte.toInt() and 0x10 == 0) {
+            (firstByte.toInt() and 0x1f shl 16) or (secondBytes.toInt() and 0xffff)
+         } else {
+            (firstByte.toInt()          shl 16) or (secondBytes.toInt() and 0xffff) or (-1 shl 21)
+         }
+      }
+      3 -> {
+         val secondByte = readByte()
+         val thirdBytes = readShort()
+         return if (firstByte.toInt() and 0x08 == 0) {
+            (firstByte.toInt() and 0x0f shl 24) or (secondByte.toInt() and 0xff shl 16) or (thirdBytes.toInt() and 0xffff)
+         } else {
+            (firstByte.toInt()          shl 24) or (secondByte.toInt() and 0xff shl 16) or (thirdBytes.toInt() and 0xffff) or (-1 shl 28)
+         }
+      }
+      4 -> {
+         val secondBytes = readInt()
+
+         fun throwIOException(): Nothing {
+            val hexSequence = buildString {
+               append(firstByte.toHexString())
+               append(secondBytes.toHexString())
+            }
+            throw IOException("Invalid integer sequence value found ($hexSequence)")
+         }
+
+         // パターンが0b11110xxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxxであるため
+         // データが32ビット整数の場合、下位32ビットを除いた1バイト目は
+         // 0b11110000か0b11110111のいずれかに確定する。
+         return when (firstByte) {
+            0xf0.toByte() -> {
+               if (secondBytes < 0) { throwIOException() }
+               secondBytes
+            }
+            0xf7.toByte() -> {
+               if (secondBytes > 0) { throwIOException() }
+               secondBytes
+            }
+            else -> throwIOException()
+         }
+      }
+      else -> throw IOException(
+         "Invalid integer sequence value found (${firstByte.toHexString()})"
+      )
+   }
 }
 
 internal fun Source.readSignedLongSequenceValue(): Long {
