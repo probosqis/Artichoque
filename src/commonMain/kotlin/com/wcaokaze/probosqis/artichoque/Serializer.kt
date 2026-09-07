@@ -316,22 +316,22 @@ internal fun serialize(value: Any?, into: Sink) {
             size <= 0xff -> {
                into.writeByte(0x40)
                into.writeIntAs1Byte(size)
-               serializeBooleanArray(value, into)
+               into.writeBooleanArray(value)
             }
             size <= 0xffff -> {
                into.writeByte(0x41)
                into.writeIntAs2Bytes(size)
-               serializeBooleanArray(value, into)
+               into.writeBooleanArray(value)
             }
             size <= 0xffffff -> {
                into.writeByte(0x42)
                into.writeIntAs3Bytes(size)
-               serializeBooleanArray(value, into)
+               into.writeBooleanArray(value)
             }
             else -> {
                into.writeByte(0x43)
                into.writeInt(size)
-               serializeBooleanArray(value, into)
+               into.writeBooleanArray(value)
             }
          }
       }
@@ -411,7 +411,13 @@ private fun Sink.writeIntAs3Bytes(value: Int) {
    writeUShort(value.toUShort())
 }
 
-private fun serializeBooleanArray(value: BooleanArray, into: Sink) {
+/**
+ * BooleanArrayを数値シーケンスとして書き込む。
+ * この関数に対応する読み込み関数[readBooleanArray]は引数として要素数の指定が
+ * 必要だが、この関数は要素数([BooleanArray.size])の書き込みは行わないため、
+ * 呼び出し元で別途行う必要がある。
+ */
+private fun Sink.writeBooleanArray(value: BooleanArray) {
    value
       .asList()
       .chunked(8)
@@ -422,7 +428,7 @@ private fun serializeBooleanArray(value: BooleanArray, into: Sink) {
             .toByte()
       }
       .forEach {
-         into.writeByte(it)
+         writeByte(it)
       }
 }
 

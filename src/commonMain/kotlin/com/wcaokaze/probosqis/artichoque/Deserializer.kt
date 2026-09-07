@@ -101,19 +101,19 @@ internal fun deserialize(source: Source): Any? {
       0x3f -> return BooleanArray(0)
       0x40 -> {
          val size = source.read1ByteAsInt()
-         return deserializeBooleanArray(size, source)
+         return source.readBooleanArray(size)
       }
       0x41 -> {
          val size = source.read2BytesAsInt()
-         return deserializeBooleanArray(size, source)
+         return source.readBooleanArray(size)
       }
       0x42 -> {
          val size = source.read3BytesAsInt()
-         return deserializeBooleanArray(size, source)
+         return source.readBooleanArray(size)
       }
       0x43 -> {
          val size = source.readInt()
-         return deserializeBooleanArray(size, source)
+         return source.readBooleanArray(size)
       }
       0x44 -> return ByteArray(0)
       0x45 -> {
@@ -165,13 +165,10 @@ private fun Source.read2BytesAsInt(): Int
 private fun Source.read3BytesAsInt(): Int
    = readUByte().toInt() shl 16 or readUShort().toInt()
 
-private fun deserializeBooleanArray(
-   elementCount: Int,
-   source: Source
-): BooleanArray {
+private fun Source.readBooleanArray(elementCount: Int): BooleanArray {
    val byteCount = ceil(elementCount.toFloat() / 8.0f).toInt()
 
-   return source.readByteArray(byteCount)
+   return readByteArray(byteCount)
       .flatMap { boolChunk ->
          List(8) { 0x80 shr it }
             .map { boolChunk.toInt() and it != 0 }
