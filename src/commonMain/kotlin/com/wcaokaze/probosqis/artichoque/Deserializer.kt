@@ -180,7 +180,7 @@ private fun Source.readBooleanArray(elementCount: Int): BooleanArray {
 private fun Source.readShortArraySequence(elementCount: Int): ShortArray {
    return ShortArray(elementCount) {
       readSignedIntSequenceValue()
-         .also { check(it <= 0xffff) }
+         .also { check(it in Short.MIN_VALUE..Short.MAX_VALUE) }
          .toShort()
    }
 }
