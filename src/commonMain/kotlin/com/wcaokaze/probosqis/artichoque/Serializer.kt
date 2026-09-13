@@ -391,6 +391,34 @@ internal fun serialize(value: Any?, into: Sink) {
             }
          }
       }
+      is IntArray -> {
+         val size = value.size
+         when {
+            size == 0 -> {
+               into.writeByte(0x4e)
+            }
+            size <= 0xff -> {
+               into.writeByte(0x4f)
+               into.writeIntAs1Byte(size)
+               into.writeIntArraySequence(value)
+            }
+            size <= 0xffff -> {
+               into.writeByte(0x50)
+               into.writeIntAs2Bytes(size)
+               into.writeIntArraySequence(value)
+            }
+            size <= 0xffffff -> {
+               into.writeByte(0x51)
+               into.writeIntAs3Bytes(size)
+               into.writeIntArraySequence(value)
+            }
+            else -> {
+               into.writeByte(0x52)
+               into.writeInt(size)
+               into.writeIntArraySequence(value)
+            }
+         }
+      }
       else -> TODO()
    }
 }
@@ -441,6 +469,18 @@ private fun Sink.writeBooleanArray(value: BooleanArray) {
 private fun Sink.writeShortArraySequence(value: ShortArray) {
    for (v in value) {
       writeSignedIntSequenceValue(v.toInt())
+   }
+}
+
+/**
+ * IntArrayを数値シーケンスとして書き込む。
+ * この関数に対応する読み込み関数[readIntArraySequence]は引数として要素数の
+ * 指定が必要だが、この関数は要素数([IntArray.size])の書き込みは行わないため、
+ * 呼び出し元で別途行う必要がある。
+ */
+private fun Sink.writeIntArraySequence(value: IntArray) {
+   for (v in value) {
+      writeSignedIntSequenceValue(v)
    }
 }
 

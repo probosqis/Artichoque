@@ -38,6 +38,7 @@ class DeserializerTest {
          is BooleanArray -> assertContentEquals(expected, actual as BooleanArray)
          is ByteArray    -> assertContentEquals(expected, actual as ByteArray)
          is ShortArray   -> assertContentEquals(expected, actual as ShortArray)
+         is IntArray     -> assertContentEquals(expected, actual as IntArray)
          else -> assertEquals(expected, actual)
       }
    }
@@ -229,6 +230,18 @@ class DeserializerTest {
       assertDeserializer<ShortArray>(
          ShortArray(256),
          "4b0100" + "00".repeat(256)
+      )
+
+      assertDeserializer<IntArray>(intArrayOf(), "4e")
+      assertDeserializer<IntArray>(intArrayOf(0), "4f0100")
+      assertDeserializer<IntArray>(intArrayOf(1, 16, 0, 64, 2, -2, -65), "4f070110008040027ebfbf")
+      assertDeserializer<IntArray>(
+         IntArray(255),
+         "4fff" + "00".repeat(255)
+      )
+      assertDeserializer<IntArray>(
+         IntArray(256),
+         "500100" + "00".repeat(256)
       )
    }
 

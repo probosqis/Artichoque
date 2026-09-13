@@ -220,6 +220,18 @@ class SerializerTest {
          ShortArray(256),
          "4b0100" + "00".repeat(256)
       )
+
+      assertSerializer(intArrayOf(), "4e")
+      assertSerializer(intArrayOf(0), "4f0100")
+      assertSerializer(intArrayOf(1, 16, 0, 64, 2, -2, -65), "4f070110008040027ebfbf")
+      assertSerializer(
+         IntArray(255),
+         "4fff" + "00".repeat(255)
+      )
+      assertSerializer(
+         IntArray(256),
+         "500100" + "00".repeat(256)
+      )
    }
 
    @Test
