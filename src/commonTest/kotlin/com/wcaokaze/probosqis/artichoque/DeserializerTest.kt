@@ -39,6 +39,7 @@ class DeserializerTest {
          is ByteArray    -> assertContentEquals(expected, actual as ByteArray)
          is ShortArray   -> assertContentEquals(expected, actual as ShortArray)
          is IntArray     -> assertContentEquals(expected, actual as IntArray)
+         is LongArray    -> assertContentEquals(expected, actual as LongArray)
          else -> assertEquals(expected, actual)
       }
    }
@@ -242,6 +243,18 @@ class DeserializerTest {
       assertDeserializer<IntArray>(
          IntArray(256),
          "500100" + "00".repeat(256)
+      )
+
+      assertDeserializer<LongArray>(longArrayOf(), "53")
+      assertDeserializer<LongArray>(longArrayOf(0), "540100")
+      assertDeserializer<LongArray>(longArrayOf(1, 16, 0, 64, 2, -2, -65), "54070110008040027ebfbf")
+      assertDeserializer<LongArray>(
+         LongArray(255),
+         "54ff" + "00".repeat(255)
+      )
+      assertDeserializer<LongArray>(
+         LongArray(256),
+         "550100" + "00".repeat(256)
       )
    }
 

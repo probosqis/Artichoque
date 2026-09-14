@@ -232,6 +232,18 @@ class SerializerTest {
          IntArray(256),
          "500100" + "00".repeat(256)
       )
+
+      assertSerializer(longArrayOf(), "53")
+      assertSerializer(longArrayOf(0), "540100")
+      assertSerializer(longArrayOf(1, 16, 0, 64, 2, -2, -65), "54070110008040027ebfbf")
+      assertSerializer(
+         LongArray(255),
+         "54ff" + "00".repeat(255)
+      )
+      assertSerializer(
+         LongArray(256),
+         "550100" + "00".repeat(256)
+      )
    }
 
    @Test
