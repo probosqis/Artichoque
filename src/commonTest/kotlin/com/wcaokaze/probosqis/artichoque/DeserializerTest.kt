@@ -45,19 +45,28 @@ class DeserializerTest {
    }
 
    @Test
-   fun deserializer() {
+   fun deserializeNull() {
       assertDeserializer<Nothing?>(null, "00")
+   }
 
+   @Test
+   fun deserializeBoolean() {
       assertDeserializer<Boolean>(true,  "01")
       assertDeserializer<Boolean>(false, "02")
+   }
 
+   @Test
+   fun deserializeByte() {
       assertDeserializer<Byte>((-  1).toByte(), "03")
       assertDeserializer<Byte>((   0).toByte(), "04")
       assertDeserializer<Byte>((   1).toByte(), "0501")
       assertDeserializer<Byte>((-  2).toByte(), "05fe")
       assertDeserializer<Byte>((-128).toByte(), "0580")
       assertDeserializer<Byte>(( 127).toByte(), "057f")
+   }
 
+   @Test
+   fun deserializeShort() {
       assertDeserializer<Short>((     0).toShort(), "06")
       assertDeserializer<Short>((     1).toShort(), "0701")
       assertDeserializer<Short>((-    1).toShort(), "07ff")
@@ -67,7 +76,10 @@ class DeserializerTest {
       assertDeserializer<Short>((-  129).toShort(), "08ff7f")
       assertDeserializer<Short>(( 32767).toShort(), "087fff")
       assertDeserializer<Short>((-32768).toShort(), "088000")
+   }
 
+   @Test
+   fun deserializeInt() {
       assertDeserializer<Int>(-         1, "09")
       assertDeserializer<Int>(          0, "0a")
       assertDeserializer<Int>(          1, "0b")
@@ -91,7 +103,10 @@ class DeserializerTest {
       assertDeserializer<Int>(-   8388609, "13ff7fffff")
       assertDeserializer<Int>( 2147483647, "137fffffff")
       assertDeserializer<Int>(-2147483648, "1380000000")
+   }
 
+   @Test
+   fun deserializeLong() {
       assertDeserializer<Long>(-                  1L, "14")
       assertDeserializer<Long>(                   0L, "15")
       assertDeserializer<Long>(                   1L, "16")
@@ -128,7 +143,10 @@ class DeserializerTest {
       assertDeserializer<Long>(-  36028797018963969L, "1fff7fffffffffffff")
       assertDeserializer<Long>( 9223372036854775807L, "1f7fffffffffffffff")
       assertDeserializer<Long>(       Long.MIN_VALUE, "1f8000000000000000")
+   }
 
+   @Test
+   fun deserializeFloat() {
       assertDeserializer<Float>(                  -1.0f, "20")
       assertDeserializer<Float>(                   0.0f, "21")
       assertDeserializer<Float>(                   1.0f, "22")
@@ -136,7 +154,10 @@ class DeserializerTest {
       assertDeserializer<Float>(Float.        MIN_VALUE, "2300000001")
       assertDeserializer<Float>(Float.        MAX_VALUE, "237f7fffff")
       assertDeserializer<Float>(Float.POSITIVE_INFINITY, "237f800000")
+   }
 
+   @Test
+   fun deserializeDouble() {
       assertDeserializer<Double>(                    -1.0, "24")
       assertDeserializer<Double>(                     0.0, "25")
       assertDeserializer<Double>(                     1.0, "26")
@@ -144,22 +165,34 @@ class DeserializerTest {
       assertDeserializer<Double>(Double.        MIN_VALUE, "270000000000000001")
       assertDeserializer<Double>(Double.        MAX_VALUE, "277fefffffffffffff")
       assertDeserializer<Double>(Double.POSITIVE_INFINITY, "277ff0000000000000")
+   }
 
+   @Test
+   fun deserializeChar() {
       assertDeserializer<Char>('\u0000', "2800")
       assertDeserializer<Char>('\u00ff', "28ff")
       assertDeserializer<Char>('\u0100', "290100")
       assertDeserializer<Char>('\uffff', "29ffff")
+   }
 
+   @Test
+   fun deserializeUByte() {
       assertDeserializer<UByte>(  0.toUByte(), "2a")
       assertDeserializer<UByte>(  1.toUByte(), "2b01")
       assertDeserializer<UByte>(255.toUByte(), "2bff")
+   }
 
+   @Test
+   fun deserializeUShort() {
       assertDeserializer<UShort>(    0.toUShort(), "2c")
       assertDeserializer<UShort>(    1.toUShort(), "2d01")
       assertDeserializer<UShort>(  255.toUShort(), "2dff")
       assertDeserializer<UShort>(  256.toUShort(), "2e0100")
       assertDeserializer<UShort>(65535.toUShort(), "2effff")
+   }
 
+   @Test
+   fun deserializeUInt() {
       assertDeserializer<UInt>(         0.toUInt(), "2f")
       assertDeserializer<UInt>(         1.toUInt(), "30")
       assertDeserializer<UInt>(         2.toUInt(), "3102")
@@ -170,7 +203,10 @@ class DeserializerTest {
       assertDeserializer<UInt>(  16777215.toUInt(), "33ffffff")
       assertDeserializer<UInt>(  16777216.toUInt(), "3401000000")
       assertDeserializer<UInt>(4294967295.toUInt(), "34ffffffff")
+   }
 
+   @Test
+   fun deserializeULong() {
       assertDeserializer<ULong>(                0.toULong(), "35")
       assertDeserializer<ULong>(                1.toULong(), "36")
       assertDeserializer<ULong>(                2.toULong(), "3702")
@@ -189,7 +225,10 @@ class DeserializerTest {
       assertDeserializer<ULong>(72057594037927935.toULong(), "3dffffffffffffff")
       assertDeserializer<ULong>(72057594037927936.toULong(), "3e0100000000000000")
       assertDeserializer<ULong>(ULong.            MAX_VALUE, "3effffffffffffffff")
+   }
 
+   @Test
+   fun deserializeBooleanArray() {
       assertDeserializer<BooleanArray>(booleanArrayOf(), "3f")
       assertDeserializer<BooleanArray>(booleanArrayOf(true), "400180")
       assertDeserializer<BooleanArray>(
@@ -208,7 +247,10 @@ class DeserializerTest {
          BooleanArray(256) { false },
          "410100" + "00".repeat(32)
       )
+   }
 
+   @Test
+   fun deserializeByteArray() {
       assertDeserializer<ByteArray>(byteArrayOf(), "44")
       assertDeserializer<ByteArray>(byteArrayOf(0), "450100")
       assertDeserializer<ByteArray>(byteArrayOf(1, 16, 0, 64, 2, -2, -65), "45070110004002febf")
@@ -220,7 +262,10 @@ class DeserializerTest {
          ByteArray(256),
          "460100" + "00".repeat(256)
       )
+   }
 
+   @Test
+   fun deserializeShortArray() {
       assertDeserializer<ShortArray>(shortArrayOf(), "49")
       assertDeserializer<ShortArray>(shortArrayOf(0), "4a0100")
       assertDeserializer<ShortArray>(shortArrayOf(1, 16, 0, 64, 2, -2, -65), "4a070110008040027ebfbf")
@@ -232,7 +277,10 @@ class DeserializerTest {
          ShortArray(256),
          "4b0100" + "00".repeat(256)
       )
+   }
 
+   @Test
+   fun deserializeIntArray() {
       assertDeserializer<IntArray>(intArrayOf(), "4e")
       assertDeserializer<IntArray>(intArrayOf(0), "4f0100")
       assertDeserializer<IntArray>(intArrayOf(1, 16, 0, 64, 2, -2, -65), "4f070110008040027ebfbf")
@@ -244,7 +292,10 @@ class DeserializerTest {
          IntArray(256),
          "500100" + "00".repeat(256)
       )
+   }
 
+   @Test
+   fun deserializeLongArray() {
       assertDeserializer<LongArray>(longArrayOf(), "53")
       assertDeserializer<LongArray>(longArrayOf(0), "540100")
       assertDeserializer<LongArray>(longArrayOf(1, 16, 0, 64, 2, -2, -65), "54070110008040027ebfbf")

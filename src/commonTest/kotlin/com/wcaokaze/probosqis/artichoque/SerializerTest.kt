@@ -22,30 +22,39 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class SerializerTest {
+   private fun assertSerializer(value: Any?, expectedBytes: String) {
+      val buffer = Buffer()
+      serialize(value, buffer)
+
+      assertEquals(
+         expectedBytes,
+         buffer.readByteArray().toHexString()
+      )
+   }
+
    @Test
-   fun serialize() {
-      fun assertSerializer(value: Any?, expectedBytes: String) {
-         val buffer = Buffer()
-         serialize(value, buffer)
-
-         assertEquals(
-            expectedBytes,
-            buffer.readByteArray().toHexString()
-         )
-      }
-
+   fun serializeNull() {
       assertSerializer(null, "00")
+   }
 
+   @Test
+   fun serializeBoolean() {
       assertSerializer(true,  "01")
       assertSerializer(false, "02")
+   }
 
+   @Test
+   fun serializeByte() {
       assertSerializer((-  1).toByte(), "03")
       assertSerializer((   0).toByte(), "04")
       assertSerializer((   1).toByte(), "0501")
       assertSerializer((-  2).toByte(), "05fe")
       assertSerializer((-128).toByte(), "0580")
       assertSerializer(( 127).toByte(), "057f")
+   }
 
+   @Test
+   fun serializeShort() {
       assertSerializer((     0).toShort(), "06")
       assertSerializer((     1).toShort(), "0701")
       assertSerializer((-    1).toShort(), "07ff")
@@ -55,7 +64,10 @@ class SerializerTest {
       assertSerializer((-  129).toShort(), "08ff7f")
       assertSerializer(( 32767).toShort(), "087fff")
       assertSerializer((-32768).toShort(), "088000")
+   }
 
+   @Test
+   fun serializeInt() {
       assertSerializer(-         1, "09")
       assertSerializer(          0, "0a")
       assertSerializer(          1, "0b")
@@ -79,7 +91,10 @@ class SerializerTest {
       assertSerializer(-   8388609, "13ff7fffff")
       assertSerializer( 2147483647, "137fffffff")
       assertSerializer(-2147483648, "1380000000")
+   }
 
+   @Test
+   fun serializeLong() {
       assertSerializer(-                  1L, "14")
       assertSerializer(                   0L, "15")
       assertSerializer(                   1L, "16")
@@ -116,7 +131,10 @@ class SerializerTest {
       assertSerializer(-  36028797018963969L, "1fff7fffffffffffff")
       assertSerializer( 9223372036854775807L, "1f7fffffffffffffff")
       assertSerializer(       Long.MIN_VALUE, "1f8000000000000000")
+   }
 
+   @Test
+   fun serializeFloat() {
       assertSerializer(                  -1.0f, "20")
       assertSerializer(                   0.0f, "21")
       assertSerializer(                   1.0f, "22")
@@ -124,7 +142,10 @@ class SerializerTest {
       assertSerializer(Float.        MIN_VALUE, "2300000001")
       assertSerializer(Float.        MAX_VALUE, "237f7fffff")
       assertSerializer(Float.POSITIVE_INFINITY, "237f800000")
+   }
 
+   @Test
+   fun serializeDouble() {
       assertSerializer(                    -1.0, "24")
       assertSerializer(                     0.0, "25")
       assertSerializer(                     1.0, "26")
@@ -132,22 +153,34 @@ class SerializerTest {
       assertSerializer(Double.        MIN_VALUE, "270000000000000001")
       assertSerializer(Double.        MAX_VALUE, "277fefffffffffffff")
       assertSerializer(Double.POSITIVE_INFINITY, "277ff0000000000000")
+   }
 
+   @Test
+   fun serializeChar() {
       assertSerializer('\u0000', "2800")
       assertSerializer('\u00ff', "28ff")
       assertSerializer('\u0100', "290100")
       assertSerializer('\uffff', "29ffff")
+   }
 
+   @Test
+   fun serializeUByte() {
       assertSerializer(  0.toUByte(), "2a")
       assertSerializer(  1.toUByte(), "2b01")
       assertSerializer(255.toUByte(), "2bff")
+   }
 
+   @Test
+   fun serializeUShort() {
       assertSerializer(    0.toUShort(), "2c")
       assertSerializer(    1.toUShort(), "2d01")
       assertSerializer(  255.toUShort(), "2dff")
       assertSerializer(  256.toUShort(), "2e0100")
       assertSerializer(65535.toUShort(), "2effff")
+   }
 
+   @Test
+   fun serializeUInt() {
       assertSerializer(         0.toUInt(), "2f")
       assertSerializer(         1.toUInt(), "30")
       assertSerializer(         2.toUInt(), "3102")
@@ -158,7 +191,10 @@ class SerializerTest {
       assertSerializer(  16777215.toUInt(), "33ffffff")
       assertSerializer(  16777216.toUInt(), "3401000000")
       assertSerializer(4294967295.toUInt(), "34ffffffff")
+   }
 
+   @Test
+   fun serializeULong() {
       assertSerializer(                0.toULong(), "35")
       assertSerializer(                1.toULong(), "36")
       assertSerializer(                2.toULong(), "3702")
@@ -177,7 +213,10 @@ class SerializerTest {
       assertSerializer(72057594037927935.toULong(), "3dffffffffffffff")
       assertSerializer(72057594037927936.toULong(), "3e0100000000000000")
       assertSerializer(ULong.            MAX_VALUE, "3effffffffffffffff")
+   }
 
+   @Test
+   fun serializeBooleanArray() {
       assertSerializer(booleanArrayOf(), "3f")
       assertSerializer(booleanArrayOf(true), "400180")
       assertSerializer(
@@ -196,7 +235,10 @@ class SerializerTest {
          BooleanArray(256) { false },
          "410100" + "00".repeat(32)
       )
+   }
 
+   @Test
+   fun serializeByteArray() {
       assertSerializer(byteArrayOf(), "44")
       assertSerializer(byteArrayOf(0), "450100")
       assertSerializer(byteArrayOf(1, 16, 0, 64, 2, -2, -65), "45070110004002febf")
@@ -208,7 +250,10 @@ class SerializerTest {
          ByteArray(256),
          "460100" + "00".repeat(256)
       )
+   }
 
+   @Test
+   fun serializeShortArray() {
       assertSerializer(shortArrayOf(), "49")
       assertSerializer(shortArrayOf(0), "4a0100")
       assertSerializer(shortArrayOf(1, 16, 0, 64, 2, -2, -65), "4a070110008040027ebfbf")
@@ -220,7 +265,10 @@ class SerializerTest {
          ShortArray(256),
          "4b0100" + "00".repeat(256)
       )
+   }
 
+   @Test
+   fun serializeIntArray() {
       assertSerializer(intArrayOf(), "4e")
       assertSerializer(intArrayOf(0), "4f0100")
       assertSerializer(intArrayOf(1, 16, 0, 64, 2, -2, -65), "4f070110008040027ebfbf")
@@ -232,7 +280,10 @@ class SerializerTest {
          IntArray(256),
          "500100" + "00".repeat(256)
       )
+   }
 
+   @Test
+   fun serializeLongArray() {
       assertSerializer(longArrayOf(), "53")
       assertSerializer(longArrayOf(0), "540100")
       assertSerializer(longArrayOf(1, 16, 0, 64, 2, -2, -65), "54070110008040027ebfbf")
