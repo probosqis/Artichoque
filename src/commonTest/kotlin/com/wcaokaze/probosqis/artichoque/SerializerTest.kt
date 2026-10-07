@@ -298,6 +298,23 @@ class SerializerTest {
    }
 
    @Test
+   fun serializeFloatArray() {
+      assertSerializer(floatArrayOf(), "58")
+      assertSerializer(
+         floatArrayOf(1.0f, 0.0f, 2.5f, -0.0f, -2.0f, Float.POSITIVE_INFINITY),
+         "59063f800000000000004020000080000000c00000007f800000"
+      )
+      assertSerializer(
+         FloatArray(255),
+         "59ff" + "00000000".repeat(255)
+      )
+      assertSerializer(
+         FloatArray(256),
+         "5a0100" + "00000000".repeat(256)
+      )
+   }
+
+   @Test
    fun serializeSignedIntegerSequence() {
       fun assertIntSequenceSerializer(
          expectedBytes: String,

@@ -40,6 +40,7 @@ class DeserializerTest {
          is ShortArray   -> assertContentEquals(expected, actual as ShortArray)
          is IntArray     -> assertContentEquals(expected, actual as IntArray)
          is LongArray    -> assertContentEquals(expected, actual as LongArray)
+         is FloatArray   -> assertContentEquals(expected, actual as FloatArray)
          else -> assertEquals(expected, actual)
       }
    }
@@ -306,6 +307,23 @@ class DeserializerTest {
       assertDeserializer<LongArray>(
          LongArray(256),
          "550100" + "00".repeat(256)
+      )
+   }
+
+   @Test
+   fun deserializeFloatArray() {
+      assertDeserializer<FloatArray>(floatArrayOf(), "58")
+      assertDeserializer<FloatArray>(
+         floatArrayOf(1.0f, 0.0f, 2.5f, -0.0f, -2.0f, Float.POSITIVE_INFINITY),
+         "59063f800000000000004020000080000000c00000007f800000"
+      )
+      assertDeserializer<FloatArray>(
+         FloatArray(255),
+         "59ff" + "00000000".repeat(255)
+      )
+      assertDeserializer<FloatArray>(
+         FloatArray(256),
+         "5a0100" + "00000000".repeat(256)
       )
    }
 
