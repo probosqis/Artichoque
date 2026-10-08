@@ -475,6 +475,34 @@ internal fun serialize(value: Any?, into: Sink) {
             }
          }
       }
+      is DoubleArray -> {
+         val size = value.size
+         when {
+            size == 0 -> {
+               into.writeByte(0x5d)
+            }
+            size <= 0xff -> {
+               into.writeByte(0x5e)
+               into.writeIntAs1Byte(size)
+               into.writeDoubleArray(value)
+            }
+            size <= 0xffff -> {
+               into.writeByte(0x5f)
+               into.writeIntAs2Bytes(size)
+               into.writeDoubleArray(value)
+            }
+            size <= 0xffffff -> {
+               into.writeByte(0x60)
+               into.writeIntAs3Bytes(size)
+               into.writeDoubleArray(value)
+            }
+            else -> {
+               into.writeByte(0x61)
+               into.writeInt(size)
+               into.writeDoubleArray(value)
+            }
+         }
+      }
       else -> TODO()
    }
 }
@@ -555,6 +583,12 @@ private fun Sink.writeLongArraySequence(value: LongArray) {
 private fun Sink.writeFloatArray(value: FloatArray) {
    for (v in value) {
       writeFloat(v)
+   }
+}
+
+private fun Sink.writeDoubleArray(value: DoubleArray) {
+   for (v in value) {
+      writeDouble(v)
    }
 }
 

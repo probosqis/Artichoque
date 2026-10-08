@@ -315,6 +315,23 @@ class SerializerTest {
    }
 
    @Test
+   fun serializeDoubleArray() {
+      assertSerializer(doubleArrayOf(), "5d")
+      assertSerializer(
+         doubleArrayOf(1.0, 0.0, 2.5, -0.0, -2.0, Double.POSITIVE_INFINITY),
+         "5e063ff0000000000000000000000000000040040000000000008000000000000000c0000000000000007ff0000000000000"
+      )
+      assertSerializer(
+         DoubleArray(255),
+         "5eff" + "0000000000000000".repeat(255)
+      )
+      assertSerializer(
+         DoubleArray(256),
+         "5f0100" + "0000000000000000".repeat(256)
+      )
+   }
+
+   @Test
    fun serializeSignedIntegerSequence() {
       fun assertIntSequenceSerializer(
          expectedBytes: String,
