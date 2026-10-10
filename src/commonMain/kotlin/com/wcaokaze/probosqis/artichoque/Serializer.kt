@@ -503,6 +503,34 @@ internal fun serialize(value: Any?, into: Sink) {
             }
          }
       }
+      is CharArray -> {
+         val size = value.size
+         when {
+            size == 0 -> {
+               into.writeByte(0x62)
+            }
+            size <= 0xff -> {
+               into.writeByte(0x63)
+               into.writeIntAs1Byte(size)
+               into.writeCharArraySequence(value)
+            }
+            size <= 0xffff -> {
+               into.writeByte(0x64)
+               into.writeIntAs2Bytes(size)
+               into.writeCharArraySequence(value)
+            }
+            size <= 0xffffff -> {
+               into.writeByte(0x65)
+               into.writeIntAs3Bytes(size)
+               into.writeCharArraySequence(value)
+            }
+            else -> {
+               into.writeByte(0x66)
+               into.writeInt(size)
+               into.writeCharArraySequence(value)
+            }
+         }
+      }
       else -> TODO()
    }
 }
@@ -589,6 +617,18 @@ private fun Sink.writeFloatArray(value: FloatArray) {
 private fun Sink.writeDoubleArray(value: DoubleArray) {
    for (v in value) {
       writeDouble(v)
+   }
+}
+
+/**
+ * CharArrayを数値シーケンスとして書き込む。
+ * この関数に対応する読み込み関数[readCharArraySequence]は引数として要素数の
+ * 指定が必要だが、この関数は要素数([CharArray.size])の書き込みは行わないため、
+ * 呼び出し元で別途行う必要がある。
+ */
+private fun Sink.writeCharArraySequence(value: CharArray) {
+   for (v in value) {
+      writeUnsignedIntSequenceValue(v.code.toUInt())
    }
 }
 
