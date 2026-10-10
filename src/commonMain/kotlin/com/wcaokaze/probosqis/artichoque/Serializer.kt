@@ -666,3 +666,72 @@ internal fun Sink.writeSignedLongSequenceValue(value: Long) {
       }
    }
 }
+
+internal fun Sink.writeUnsignedIntSequenceValue(value: UInt) {
+   when {
+      value <= 127U -> {
+         writeUByte(value.toUByte())
+      }
+      value <= 16383U -> {
+         writeUShort((value and 0x3fffU or 0x8000U).toUShort())
+      }
+      value <= 2097151U -> {
+         // write24bits(i and 0x1f_ffff or 0xc0_0000)
+         writeUByte((value shr 16 and 0x1fU or 0xc0U).toUByte())
+         writeUShort(value.toUShort())
+      }
+      value <= 268435455U -> {
+         writeUInt(value and 0x0fffffffU or 0xe0000000U.toUInt())
+      }
+
+      // パターンが0b11110xxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxxであるため
+      // データが32ビット整数の場合、下位32ビットを除いた1バイト目は
+      // 0b11110000に確定する。
+      else -> {
+         writeUByte(0xf0U.toUByte())
+         writeUInt(value)
+      }
+   }
+}
+
+internal fun Sink.writeUnsignedLongSequenceValue(value: ULong) {
+   when {
+      value <= 127UL -> {
+         writeUByte(value.toUByte())
+      }
+      value <= 16383UL -> {
+         writeUShort((value or 0x8000UL).toUShort())
+      }
+      value <= 2097151UL -> {
+         // write24bits(i and 0x1f_ffff or 0xc0_0000)
+         writeUByte((value shr 16 or 0xc0UL).toUByte())
+         writeUShort(value.toUShort())
+      }
+      value <= 268435455UL -> {
+         writeUInt((value or 0xe0000000UL).toUInt())
+      }
+      value <= 34359738367UL -> {
+         // write40bits(i and 0x07_ffffffffL or 0xf0_00000000L)
+         writeUByte((value shr 32 or 0xf0UL).toUByte())
+         writeUInt(value.toUInt())
+      }
+      value <= 4398046511103UL -> {
+         // write48bits(i and 0x03ff_ffffffffL or 0xf800_00000000L)
+         writeUShort((value shr 32 or 0xf800UL).toUShort())
+         writeUInt(value.toUInt())
+      }
+      value <= 562949953421311UL -> {
+         // write56bits(i and 0x01_ffff_ffffffffL or 0xfc_0000_00000000L)
+         writeUByte((value shr 48 or 0xfcUL).toUByte())
+         writeUShort((value shr 32).toUShort())
+         writeUInt(value.toUInt())
+      }
+      value <= 72057594037927935UL -> {
+         writeULong(value or 0xfe00000000000000UL)
+      }
+      else -> {
+         writeUByte(0xffU)
+         writeULong(value)
+      }
+   }
+}

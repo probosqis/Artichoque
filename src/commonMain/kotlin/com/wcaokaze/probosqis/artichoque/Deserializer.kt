@@ -416,3 +416,91 @@ internal fun Source.readSignedLongSequenceValue(): Long {
       }
    }
 }
+
+internal fun Source.readUnsignedIntSequenceValue(): UInt {
+   val firstByte = readUByte()
+   when (firstByte.inv().countLeadingZeroBits()) {
+      0 -> {
+         return firstByte.toUInt()
+      }
+      1 -> {
+         val secondByte = readUByte()
+         return (firstByte.toUInt() and 0x3fU shl 8) or secondByte.toUInt()
+      }
+      2 -> {
+         val secondBytes = readUShort()
+         return (firstByte.toUInt() and 0x1fU shl 16) or secondBytes.toUInt()
+      }
+      3 -> {
+         val secondByte = readUByte()
+         val thirdBytes = readUShort()
+         return (firstByte.toUInt() and 0x0fU shl 24) or (secondByte.toUInt() shl 16) or thirdBytes.toUInt()
+      }
+      4 -> {
+         val secondBytes = readUInt()
+
+         fun throwIOException(): Nothing {
+            val hexSequence = buildString {
+               append(firstByte.toHexString())
+               append(secondBytes.toHexString())
+            }
+            throw IOException("Invalid integer sequence value found ($hexSequence)")
+         }
+
+         // パターンが0b11110xxx_xxxxxxxx_xxxxxxxx_xxxxxxxx_xxxxxxxxであるため
+         // データが32ビット整数の場合、下位32ビットを除いた1バイト目は
+         // 0b11110000に確定する。
+         if (firstByte != 0xf0U.toUByte()) { throwIOException() }
+
+         return secondBytes
+      }
+      else -> throw IOException(
+         "Invalid integer sequence value found (${firstByte.toHexString()})"
+      )
+   }
+}
+
+internal fun Source.readUnsignedLongSequenceValue(): ULong {
+   val firstByte = readUByte()
+   when (firstByte.inv().countLeadingZeroBits()) {
+      0 -> {
+         return firstByte.toULong()
+      }
+      1 -> {
+         val secondByte = readUByte()
+         return (firstByte.toULong() and 0x3fUL shl 8) or secondByte.toULong()
+      }
+      2 -> {
+         val secondBytes = readUShort()
+         return (firstByte.toULong() and 0x1fUL shl 16) or secondBytes.toULong()
+      }
+      3 -> {
+         val secondByte = readUByte()
+         val thirdBytes = readUShort()
+         return (firstByte.toULong() and 0x0fUL shl 24) or (secondByte.toULong() shl 16) or thirdBytes.toULong()
+      }
+      4 -> {
+         val secondBytes = readUInt()
+         return (firstByte.toULong() and 0x07UL shl 32) or secondBytes.toULong()
+      }
+      5 -> {
+         val secondByte = readUByte()
+         val thirdBytes = readUInt()
+         return (firstByte.toULong() and 0x03UL shl 40) or (secondByte.toULong() shl 32) or thirdBytes.toULong()
+      }
+      6 -> {
+         val secondBytes = readUShort()
+         val thirdBytes = readUInt()
+         return (firstByte.toULong() and 0x01UL shl 48) or (secondBytes.toULong() shl 32) or thirdBytes.toULong()
+      }
+      7 -> {
+         val secondByte = readUByte()
+         val thirdBytes = readUShort()
+         val fourthBytes = readUInt()
+         return (secondByte.toULong() shl 48) or (thirdBytes.toULong() shl 32) or fourthBytes.toULong()
+      }
+      else -> {
+         return readULong()
+      }
+   }
+}

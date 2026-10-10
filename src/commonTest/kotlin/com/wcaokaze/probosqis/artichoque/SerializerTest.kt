@@ -590,4 +590,129 @@ class SerializerTest {
          0L, -1L, 63L, -64L, 64L, -65L
       )
    }
+
+   @OptIn(ExperimentalUnsignedTypes::class)
+   @Test
+   fun serializeUnsignedIntegerSequence() {
+      fun assertUIntSequenceSerializer(
+         expectedBytes: String,
+         vararg integerSequence: UInt
+      ) {
+         val buffer = Buffer()
+
+         for (value in integerSequence) {
+            buffer.writeUnsignedIntSequenceValue(value)
+         }
+
+         assertEquals(
+            expectedBytes,
+            buffer.readByteArray().toHexString()
+         )
+      }
+
+      fun assertULongSequenceSerializer(
+         expectedBytes: String,
+         vararg integerSequence: ULong
+      ) {
+         val buffer = Buffer()
+
+         for (value in integerSequence) {
+            buffer.writeUnsignedLongSequenceValue(value)
+         }
+
+         assertEquals(
+            expectedBytes,
+            buffer.readByteArray().toHexString()
+         )
+      }
+
+      assertULongSequenceSerializer(
+         "",
+         integerSequence = ULongArray(0)
+      )
+
+      assertUIntSequenceSerializer ("00", 0U)
+      assertULongSequenceSerializer("00", 0UL)
+
+      assertUIntSequenceSerializer ("7f", 127U)
+      assertULongSequenceSerializer("7f", 127UL)
+
+      assertUIntSequenceSerializer ("8080", 128U)
+      assertULongSequenceSerializer("8080", 128UL)
+
+      assertUIntSequenceSerializer ("bfff", 16383U)
+      assertULongSequenceSerializer("bfff", 16383UL)
+
+      assertUIntSequenceSerializer ("c04000", 16384U)
+      assertULongSequenceSerializer("c04000", 16384UL)
+
+      assertUIntSequenceSerializer ("dfffff", 2097151U)
+      assertULongSequenceSerializer("dfffff", 2097151UL)
+
+      assertUIntSequenceSerializer ("e0200000", 2097152U)
+      assertULongSequenceSerializer("e0200000", 2097152UL)
+
+      assertUIntSequenceSerializer ("efffffff", 268435455U)
+      assertULongSequenceSerializer("efffffff", 268435455UL)
+
+      assertUIntSequenceSerializer ("f010000000", 268435456U)
+      assertULongSequenceSerializer("f010000000", 268435456UL)
+
+      assertUIntSequenceSerializer("f0ffffffff", UInt.MAX_VALUE)
+
+      assertULongSequenceSerializer(
+         "f7ffffffff",
+         34359738367UL
+      )
+
+      assertULongSequenceSerializer(
+         "f80800000000",
+         34359738368UL
+      )
+
+      assertULongSequenceSerializer(
+         "fbffffffffff",
+         4398046511103UL
+      )
+
+      assertULongSequenceSerializer(
+         "fc040000000000",
+         4398046511104UL
+      )
+
+      assertULongSequenceSerializer(
+         "fdffffffffffff",
+         562949953421311UL
+      )
+
+      assertULongSequenceSerializer(
+         "fe02000000000000",
+         562949953421312UL
+      )
+
+      assertULongSequenceSerializer(
+         "feffffffffffffff",
+         72057594037927935UL
+      )
+
+      assertULongSequenceSerializer(
+         "ff0100000000000000",
+         72057594037927936UL
+      )
+
+      assertULongSequenceSerializer(
+         "ffffffffffffffffff",
+         18446744073709551615UL
+      )
+
+      assertULongSequenceSerializer(
+         "000102",
+         0UL, 1UL, 2UL
+      )
+
+      assertULongSequenceSerializer(
+         "007f8080",
+         0UL, 127UL, 128UL
+      )
+   }
 }

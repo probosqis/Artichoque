@@ -611,4 +611,131 @@ class DeserializerTest {
          0L, -1L, 63L, -64L, 64L, -65L
       )
    }
+
+   @OptIn(ExperimentalUnsignedTypes::class)
+   @Test
+   fun deserializeUnsignedIntegerSequence() {
+      fun createBuffer(bytes: String) = Buffer().also {
+         bytes
+            .chunked(2)
+            .map { it.toInt(16).toByte() }
+            .forEach(it::writeByte)
+      }
+
+      fun assertUIntSequenceDeserializerFails(serializedBytes: String) {
+         val buffer = createBuffer(serializedBytes)
+         assertFails {
+            buffer.readUnsignedIntSequenceValue()
+         }
+      }
+
+      fun assertUIntSequenceDeserializer(
+         serializedBytes: String,
+         vararg expected: UInt
+      ) {
+         val buffer = createBuffer(serializedBytes)
+
+         val actual = List(expected.size) {
+            buffer.readUnsignedIntSequenceValue()
+         }
+
+         assertEquals(expected.toList(), actual)
+      }
+
+      fun assertULongSequenceDeserializer(
+         serializedBytes: String,
+         vararg expected: ULong
+      ) {
+         val buffer = createBuffer(serializedBytes)
+
+         val actual = List(expected.size) {
+            buffer.readUnsignedLongSequenceValue()
+         }
+
+         assertEquals(expected.toList(), actual)
+      }
+
+      assertUIntSequenceDeserializer ("00", 0U)
+      assertULongSequenceDeserializer("00", 0UL)
+
+      assertUIntSequenceDeserializer ("7f", 127U)
+      assertULongSequenceDeserializer("7f", 127UL)
+
+      assertUIntSequenceDeserializer ("8080", 128U)
+      assertULongSequenceDeserializer("8080", 128UL)
+
+      assertUIntSequenceDeserializer ("bfff", 16383U)
+      assertULongSequenceDeserializer("bfff", 16383UL)
+
+      assertUIntSequenceDeserializer ("c04000", 16384U)
+      assertULongSequenceDeserializer("c04000", 16384UL)
+
+      assertUIntSequenceDeserializer ("dfffff", 2097151U)
+      assertULongSequenceDeserializer("dfffff", 2097151UL)
+
+      assertUIntSequenceDeserializer ("e0200000", 2097152U)
+      assertULongSequenceDeserializer("e0200000", 2097152UL)
+
+      assertUIntSequenceDeserializer ("efffffff", 268435455U)
+      assertULongSequenceDeserializer("efffffff", 268435455UL)
+
+      assertUIntSequenceDeserializer ("f010000000", 268435456U)
+      assertULongSequenceDeserializer("f010000000", 268435456UL)
+
+      assertUIntSequenceDeserializer("f0ffffffff", UInt.MAX_VALUE)
+      assertUIntSequenceDeserializerFails("f100000000")
+
+      assertUIntSequenceDeserializerFails("f7ffffffff")
+      assertULongSequenceDeserializer    ("f7ffffffff", 34359738367UL)
+
+      assertULongSequenceDeserializer(
+         "f80800000000",
+         34359738368UL
+      )
+
+      assertULongSequenceDeserializer(
+         "fbffffffffff",
+         4398046511103UL
+      )
+
+      assertULongSequenceDeserializer(
+         "fc040000000000",
+         4398046511104UL
+      )
+
+      assertULongSequenceDeserializer(
+         "fdffffffffffff",
+         562949953421311UL
+      )
+
+      assertULongSequenceDeserializer(
+         "fe02000000000000",
+         562949953421312UL
+      )
+
+      assertULongSequenceDeserializer(
+         "feffffffffffffff",
+         72057594037927935UL
+      )
+
+      assertULongSequenceDeserializer(
+         "ff0100000000000000",
+         72057594037927936UL
+      )
+
+      assertULongSequenceDeserializer(
+         "ffffffffffffffffff",
+         18446744073709551615UL
+      )
+
+      assertULongSequenceDeserializer(
+         "000102",
+         0UL, 1UL, 2UL
+      )
+
+      assertULongSequenceDeserializer(
+         "007f8080",
+         0UL, 127UL, 128UL
+      )
+   }
 }
