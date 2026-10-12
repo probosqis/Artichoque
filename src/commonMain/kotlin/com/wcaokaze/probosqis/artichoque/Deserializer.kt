@@ -252,6 +252,23 @@ internal fun deserialize(source: Source): Any? {
          val size = source.readInt()
          return source.readUByteArray(size)
       }
+      0x6c -> return UShortArray(0)
+      0x6d -> {
+         val size = source.read1ByteAsInt()
+         return source.readUShortArraySequence(size)
+      }
+      0x6e -> {
+         val size = source.read2BytesAsInt()
+         return source.readUShortArraySequence(size)
+      }
+      0x6f -> {
+         val size = source.read3BytesAsInt()
+         return source.readUShortArraySequence(size)
+      }
+      0x70 -> {
+         val size = source.readInt()
+         return source.readUShortArraySequence(size)
+      }
       else -> TODO()
    }
 }
@@ -329,6 +346,15 @@ private fun Source.readUByteArray(elementCount: Int): UByteArray {
    // toUByteArray()はコピーを行うため2倍のメモリを消費する。
    return UByteArray(elementCount) {
       readUByte()
+   }
+}
+
+@ExperimentalUnsignedTypes
+private fun Source.readUShortArraySequence(elementCount: Int): UShortArray {
+   return UShortArray(elementCount) {
+      readUnsignedIntSequenceValue()
+         .also { check(it < UShort.MAX_VALUE) }
+         .toUShort()
    }
 }
 

@@ -560,6 +560,34 @@ internal fun serialize(value: Any?, into: Sink) {
             }
          }
       }
+      is UShortArray -> {
+         val size = value.size
+         when {
+            size == 0 -> {
+               into.writeByte(0x6c)
+            }
+            size <= 0xff -> {
+               into.writeByte(0x6d)
+               into.writeIntAs1Byte(size)
+               into.writeUShortArraySequence(value)
+            }
+            size <= 0xffff -> {
+               into.writeByte(0x6e)
+               into.writeIntAs2Bytes(size)
+               into.writeUShortArraySequence(value)
+            }
+            size <= 0xffffff -> {
+               into.writeByte(0x6f)
+               into.writeIntAs3Bytes(size)
+               into.writeUShortArraySequence(value)
+            }
+            else -> {
+               into.writeByte(0x70)
+               into.writeInt(size)
+               into.writeUShortArraySequence(value)
+            }
+         }
+      }
       else -> TODO()
    }
 }
@@ -668,6 +696,19 @@ private fun Sink.writeUByteArray(value: UByteArray) {
    // toByteArray()はコピーを行うため2倍のメモリを消費する。
    for (v in value) {
       writeUByte(v)
+   }
+}
+
+/**
+ * UShortArrayを数値シーケンスとして書き込む。
+ * この関数に対応する読み込み関数[readUShortArraySequence]は引数として要素数の
+ * 指定が必要だが、この関数は要素数([UShortArray.size])の書き込みは行わないため、
+ * 呼び出し元で別途行う必要がある。
+ */
+@ExperimentalUnsignedTypes
+private fun Sink.writeUShortArraySequence(value: UShortArray) {
+   for (v in value) {
+      writeUnsignedIntSequenceValue(v.toUInt())
    }
 }
 

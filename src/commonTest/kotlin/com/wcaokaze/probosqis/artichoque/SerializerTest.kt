@@ -362,6 +362,22 @@ class SerializerTest {
       )
    }
 
+   @OptIn(ExperimentalUnsignedTypes::class)
+   @Test
+   fun serializeUShortArray() {
+      assertSerializer(ushortArrayOf(), "6c")
+      assertSerializer(ushortArrayOf(0U), "6d0100")
+      assertSerializer(ushortArrayOf(1U, 16U, 0U, 128U), "6d040110008080")
+      assertSerializer(
+         UShortArray(255),
+         "6dff" + "00".repeat(255)
+      )
+      assertSerializer(
+         UShortArray(256),
+         "6e0100" + "00".repeat(256)
+      )
+   }
+
    @Test
    fun serializeSignedIntegerSequence() {
       fun assertIntSequenceSerializer(
