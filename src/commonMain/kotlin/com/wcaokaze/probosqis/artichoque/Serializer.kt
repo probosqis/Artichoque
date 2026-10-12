@@ -27,6 +27,7 @@ import kotlin.toUByte
 import kotlin.toUShort
 
 internal fun serialize(value: Any?, into: Sink) {
+   @OptIn(ExperimentalUnsignedTypes::class)
    when (value) {
       null -> {
          into.writeByte(0x00)
@@ -531,6 +532,34 @@ internal fun serialize(value: Any?, into: Sink) {
             }
          }
       }
+      is UByteArray -> {
+         val size = value.size
+         when {
+            size == 0 -> {
+               into.writeByte(0x67)
+            }
+            size <= 0xff -> {
+               into.writeByte(0x68)
+               into.writeIntAs1Byte(size)
+               into.writeUByteArray(value)
+            }
+            size <= 0xffff -> {
+               into.writeByte(0x69)
+               into.writeIntAs2Bytes(size)
+               into.writeUByteArray(value)
+            }
+            size <= 0xffffff -> {
+               into.writeByte(0x6a)
+               into.writeIntAs3Bytes(size)
+               into.writeUByteArray(value)
+            }
+            else -> {
+               into.writeByte(0x6b)
+               into.writeInt(size)
+               into.writeUByteArray(value)
+            }
+         }
+      }
       else -> TODO()
    }
 }
@@ -629,6 +658,16 @@ private fun Sink.writeDoubleArray(value: DoubleArray) {
 private fun Sink.writeCharArraySequence(value: CharArray) {
    for (v in value) {
       writeUnsignedIntSequenceValue(v.code.toUInt())
+   }
+}
+
+@ExperimentalUnsignedTypes
+private fun Sink.writeUByteArray(value: UByteArray) {
+   // UByteArrayの内部形式はByteArrayであるため
+   // write(value.toByteArray()) の方が効率がよく見えるが、
+   // toByteArray()はコピーを行うため2倍のメモリを消費する。
+   for (v in value) {
+      writeUByte(v)
    }
 }
 

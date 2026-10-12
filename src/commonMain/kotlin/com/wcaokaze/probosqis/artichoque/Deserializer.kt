@@ -30,6 +30,7 @@ import kotlin.math.ceil
 
 internal fun deserialize(source: Source): Any? {
    val tag = source.readByte().toInt()
+   @OptIn(ExperimentalUnsignedTypes::class)
    when (tag) {
       0x00 -> return null
       0x01 -> return true
@@ -234,6 +235,23 @@ internal fun deserialize(source: Source): Any? {
          val size = source.readInt()
          return source.readCharArraySequence(size)
       }
+      0x67 -> return UByteArray(0)
+      0x68 -> {
+         val size = source.read1ByteAsInt()
+         return source.readUByteArray(size)
+      }
+      0x69 -> {
+         val size = source.read2BytesAsInt()
+         return source.readUByteArray(size)
+      }
+      0x6a -> {
+         val size = source.read3BytesAsInt()
+         return source.readUByteArray(size)
+      }
+      0x6b -> {
+         val size = source.readInt()
+         return source.readUByteArray(size)
+      }
       else -> TODO()
    }
 }
@@ -301,6 +319,16 @@ private fun Source.readCharArraySequence(elementCount: Int): CharArray {
             .also { check(it < UShort.MAX_VALUE) }
             .toUShort()
       )
+   }
+}
+
+@ExperimentalUnsignedTypes
+private fun Source.readUByteArray(elementCount: Int): UByteArray {
+   // UByteArrayの内部形式はByteArrayであるため
+   // readByteArray().toUByteArray() の方が効率がよく見えるが、
+   // toUByteArray()はコピーを行うため2倍のメモリを消費する。
+   return UByteArray(elementCount) {
+      readUByte()
    }
 }
 

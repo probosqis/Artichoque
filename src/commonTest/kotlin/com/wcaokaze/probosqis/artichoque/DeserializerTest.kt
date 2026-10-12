@@ -34,6 +34,7 @@ class DeserializerTest {
       val actual = deserialize(buffer)
       assertIs<T>(actual)
 
+      @OptIn(ExperimentalUnsignedTypes::class)
       when (expected) {
          is BooleanArray -> assertContentEquals(expected, actual as BooleanArray)
          is ByteArray    -> assertContentEquals(expected, actual as ByteArray)
@@ -43,6 +44,7 @@ class DeserializerTest {
          is FloatArray   -> assertContentEquals(expected, actual as FloatArray)
          is DoubleArray  -> assertContentEquals(expected, actual as DoubleArray)
          is CharArray    -> assertContentEquals(expected, actual as CharArray)
+         is UByteArray   -> assertContentEquals(expected, actual as UByteArray)
          else -> assertEquals(expected, actual)
       }
    }
@@ -358,6 +360,22 @@ class DeserializerTest {
       assertDeserializer<CharArray>(
          CharArray(256),
          "640100" + "00".repeat(256)
+      )
+   }
+
+   @OptIn(ExperimentalUnsignedTypes::class)
+   @Test
+   fun deserializeUByteArray() {
+      assertDeserializer<UByteArray>(ubyteArrayOf(), "67")
+      assertDeserializer<UByteArray>(ubyteArrayOf(0U), "680100")
+      assertDeserializer<UByteArray>(ubyteArrayOf(1U, 16U, 0U, 128U), "680401100080")
+      assertDeserializer<UByteArray>(
+         UByteArray(255),
+         "68ff" + "00".repeat(255)
+      )
+      assertDeserializer<UByteArray>(
+         UByteArray(256),
+         "690100" + "00".repeat(256)
       )
    }
 
