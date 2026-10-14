@@ -269,6 +269,23 @@ internal fun deserialize(source: Source): Any? {
          val size = source.readInt()
          return source.readUShortArraySequence(size)
       }
+      0x71 -> return UIntArray(0)
+      0x72 -> {
+         val size = source.read1ByteAsInt()
+         return source.readUIntArraySequence(size)
+      }
+      0x73 -> {
+         val size = source.read2BytesAsInt()
+         return source.readUIntArraySequence(size)
+      }
+      0x74 -> {
+         val size = source.read3BytesAsInt()
+         return source.readUIntArraySequence(size)
+      }
+      0x75 -> {
+         val size = source.readInt()
+         return source.readUIntArraySequence(size)
+      }
       else -> TODO()
    }
 }
@@ -355,6 +372,13 @@ private fun Source.readUShortArraySequence(elementCount: Int): UShortArray {
       readUnsignedIntSequenceValue()
          .also { check(it < UShort.MAX_VALUE) }
          .toUShort()
+   }
+}
+
+@ExperimentalUnsignedTypes
+private fun Source.readUIntArraySequence(elementCount: Int): UIntArray {
+   return UIntArray(elementCount) {
+      readUnsignedIntSequenceValue()
    }
 }
 

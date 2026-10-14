@@ -378,6 +378,22 @@ class SerializerTest {
       )
    }
 
+   @OptIn(ExperimentalUnsignedTypes::class)
+   @Test
+   fun serializeUIntArray() {
+      assertSerializer(uintArrayOf(), "71")
+      assertSerializer(uintArrayOf(0U), "720100")
+      assertSerializer(uintArrayOf(1U, 16U, 0U, 128U), "72040110008080")
+      assertSerializer(
+         UIntArray(255),
+         "72ff" + "00".repeat(255)
+      )
+      assertSerializer(
+         UIntArray(256),
+         "730100" + "00".repeat(256)
+      )
+   }
+
    @Test
    fun serializeSignedIntegerSequence() {
       fun assertIntSequenceSerializer(
