@@ -616,6 +616,34 @@ internal fun serialize(value: Any?, into: Sink) {
             }
          }
       }
+      is ULongArray -> {
+         val size = value.size
+         when {
+            size == 0 -> {
+               into.writeByte(0x76)
+            }
+            size <= 0xff -> {
+               into.writeByte(0x77)
+               into.writeIntAs1Byte(size)
+               into.writeULongArraySequence(value)
+            }
+            size <= 0xffff -> {
+               into.writeByte(0x78)
+               into.writeIntAs2Bytes(size)
+               into.writeULongArraySequence(value)
+            }
+            size <= 0xffffff -> {
+               into.writeByte(0x79)
+               into.writeIntAs3Bytes(size)
+               into.writeULongArraySequence(value)
+            }
+            else -> {
+               into.writeByte(0x7a)
+               into.writeInt(size)
+               into.writeULongArraySequence(value)
+            }
+         }
+      }
       else -> TODO()
    }
 }
@@ -750,6 +778,19 @@ private fun Sink.writeUShortArraySequence(value: UShortArray) {
 private fun Sink.writeUIntArraySequence(value: UIntArray) {
    for (v in value) {
       writeUnsignedIntSequenceValue(v)
+   }
+}
+
+/**
+ * ULongArrayを数値シーケンスとして書き込む。
+ * この関数に対応する読み込み関数[readULongArraySequence]は引数として要素数の
+ * 指定が必要だが、この関数は要素数([ULongArray.size])の書き込みは行わないため、
+ * 呼び出し元で別途行う必要がある。
+ */
+@ExperimentalUnsignedTypes
+private fun Sink.writeULongArraySequence(value: ULongArray) {
+   for (v in value) {
+      writeUnsignedLongSequenceValue(v)
    }
 }
 

@@ -47,6 +47,7 @@ class DeserializerTest {
          is UByteArray   -> assertContentEquals(expected, actual as UByteArray)
          is UShortArray  -> assertContentEquals(expected, actual as UShortArray)
          is UIntArray    -> assertContentEquals(expected, actual as UIntArray)
+         is ULongArray   -> assertContentEquals(expected, actual as ULongArray)
          else -> assertEquals(expected, actual)
       }
    }
@@ -410,6 +411,22 @@ class DeserializerTest {
       assertDeserializer<UIntArray>(
          UIntArray(256),
          "730100" + "00".repeat(256)
+      )
+   }
+
+   @OptIn(ExperimentalUnsignedTypes::class)
+   @Test
+   fun deserializeULongArray() {
+      assertDeserializer<ULongArray>(ulongArrayOf(), "76")
+      assertDeserializer<ULongArray>(ulongArrayOf(0UL), "770100")
+      assertDeserializer<ULongArray>(ulongArrayOf(1UL, 16UL, 0UL, 128UL), "77040110008080")
+      assertDeserializer<ULongArray>(
+         ULongArray(255),
+         "77ff" + "00".repeat(255)
+      )
+      assertDeserializer<ULongArray>(
+         ULongArray(256),
+         "780100" + "00".repeat(256)
       )
    }
 
