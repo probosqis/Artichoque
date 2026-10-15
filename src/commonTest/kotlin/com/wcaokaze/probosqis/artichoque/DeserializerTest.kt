@@ -431,6 +431,21 @@ class DeserializerTest {
    }
 
    @Test
+   fun deserializeString() {
+      assertDeserializer<String>("", "7b")
+      assertDeserializer<String>("\u0000", "7c0100")
+      assertDeserializer<String>("\u0001aA\uD800\uDC00", "7c05016141c0d800c0dc00")
+      assertDeserializer<String>(
+         "\u0000".repeat(255),
+         "7cff" + "00".repeat(255)
+      )
+      assertDeserializer<String>(
+         "\u0000".repeat(256),
+         "7d0100" + "00".repeat(256)
+      )
+   }
+
+   @Test
    fun deserializeSignedIntegerSequence() {
       fun createBuffer(bytes: String) = Buffer().also {
          bytes

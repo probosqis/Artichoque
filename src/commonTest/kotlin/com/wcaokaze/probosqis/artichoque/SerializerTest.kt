@@ -411,6 +411,21 @@ class SerializerTest {
    }
 
    @Test
+   fun serializeString() {
+      assertSerializer("", "7b")
+      assertSerializer("\u0000", "7c0100")
+      assertSerializer("\u0001aA\uD800\uDC00", "7c05016141c0d800c0dc00")
+      assertSerializer(
+         "\u0000".repeat(255),
+         "7cff" + "00".repeat(255)
+      )
+      assertSerializer(
+         "\u0000".repeat(256),
+         "7d0100" + "00".repeat(256)
+      )
+   }
+
+   @Test
    fun serializeSignedIntegerSequence() {
       fun assertIntSequenceSerializer(
          expectedBytes: String,

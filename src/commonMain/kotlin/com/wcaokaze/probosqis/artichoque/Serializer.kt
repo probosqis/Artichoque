@@ -644,6 +644,35 @@ internal fun serialize(value: Any?, into: Sink) {
             }
          }
       }
+      is String -> {
+         val chars = value.toCharArray()
+         val size = chars.size
+         when {
+            size == 0 -> {
+               into.writeByte(0x7b)
+            }
+            size <= 0xff -> {
+               into.writeByte(0x7c)
+               into.writeIntAs1Byte(size)
+               into.writeCharArraySequence(chars)
+            }
+            size <= 0xffff -> {
+               into.writeByte(0x7d)
+               into.writeIntAs2Bytes(size)
+               into.writeCharArraySequence(chars)
+            }
+            size <= 0xffffff -> {
+               into.writeByte(0x7e)
+               into.writeIntAs3Bytes(size)
+               into.writeCharArraySequence(chars)
+            }
+            else -> {
+               into.writeByte(0x7f)
+               into.writeInt(size)
+               into.writeCharArraySequence(chars)
+            }
+         }
+      }
       else -> TODO()
    }
 }

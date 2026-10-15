@@ -303,6 +303,27 @@ internal fun deserialize(source: Source): Any? {
          val size = source.readInt()
          return source.readULongArraySequence(size)
       }
+      0x7b -> return String()
+      0x7c -> {
+         val size = source.read1ByteAsInt()
+         val chars = source.readCharArraySequence(size)
+         return String(chars)
+      }
+      0x7d -> {
+         val size = source.read2BytesAsInt()
+         val chars = source.readCharArraySequence(size)
+         return String(chars)
+      }
+      0x7e -> {
+         val size = source.read3BytesAsInt()
+         val chars = source.readCharArraySequence(size)
+         return String(chars)
+      }
+      0x7f -> {
+         val size = source.readInt()
+         val chars = source.readCharArraySequence(size)
+         return String(chars)
+      }
       else -> TODO()
    }
 }
