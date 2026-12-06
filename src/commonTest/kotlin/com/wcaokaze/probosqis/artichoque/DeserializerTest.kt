@@ -446,6 +446,27 @@ class DeserializerTest {
    }
 
    @Test
+   fun deserializeList() {
+      assertDeserializer<List<*>>(listOf<Nothing>(), "f0")
+      assertDeserializer<List<*>>(listOf<Int>(), "f0")
+      assertDeserializer<List<*>>(listOf(0), "f10a")
+      assertDeserializer<List<*>>(listOf(""), "f17b")
+      assertDeserializer<List<*>>(listOf(0, "", null, 255UL), "f40a7b0037ff")
+      assertDeserializer<List<*>>(
+         listOf(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12),
+         "fc0c0b0c0d0e0f1006100710081009100a100b100c"
+      )
+      assertDeserializer<List<*>>(
+         List(255) { 0 },
+         "fcff" + "0a".repeat(255)
+      )
+      assertDeserializer<List<*>>(
+         List(256) { 0 },
+         "fd0100" + "0a".repeat(256)
+      )
+   }
+
+   @Test
    fun deserializeSignedIntegerSequence() {
       fun createBuffer(bytes: String) = Buffer().also {
          bytes

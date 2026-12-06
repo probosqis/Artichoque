@@ -324,7 +324,26 @@ internal fun deserialize(source: Source): Any? {
          val chars = source.readCharArraySequence(size)
          return String(chars)
       }
-      else -> TODO()
+      else -> {
+         // バイトコード上でLOOKUPSWITCHになるので別のwhenに分けて実装する
+         when (tag and 0xf0) {
+            0xf0 -> {
+               val tag = tag and 0x0f
+               val size = when {
+                  tag <= 11 -> tag
+                  tag == 12 -> source.read1ByteAsInt()
+                  tag == 13 -> source.read2BytesAsInt()
+                  tag == 14 -> source.read3BytesAsInt()
+                  else      -> source.readInt()
+               }
+
+               return List(size) {
+                  deserialize(source)
+               }
+            }
+            else -> TODO()
+         }
+      }
    }
 }
 

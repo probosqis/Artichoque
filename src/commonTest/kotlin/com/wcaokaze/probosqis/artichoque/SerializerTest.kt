@@ -426,6 +426,27 @@ class SerializerTest {
    }
 
    @Test
+   fun serializeList() {
+      assertSerializer(listOf<Nothing>(), "f0")
+      assertSerializer(listOf<Int>(), "f0")
+      assertSerializer(listOf(0), "f10a")
+      assertSerializer(listOf(""), "f17b")
+      assertSerializer(listOf(0, "", null, 255UL), "f40a7b0037ff")
+      assertSerializer(
+         listOf(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12),
+         "fc0c0b0c0d0e0f1006100710081009100a100b100c"
+      )
+      assertSerializer(
+         List(255) { 0 },
+         "fcff" + "0a".repeat(255)
+      )
+      assertSerializer(
+         List(256) { 0 },
+         "fd0100" + "0a".repeat(256)
+      )
+   }
+
+   @Test
    fun serializeSignedIntegerSequence() {
       fun assertIntSequenceSerializer(
          expectedBytes: String,
