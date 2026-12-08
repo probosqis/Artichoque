@@ -466,6 +466,9 @@ class SerializerTest {
          val serializedBytes = serialize(map)
          assertTrue(serializedBytes.startsWith(expectedPrefix))
       }
+
+      // Mapの要素は順不同であり、Iteratorの走査順次第でシリアライズ結果が変わる。
+      // そのためここではMapのサイズごとにタグが切り替わることの検証だけを行う。
       assertMapSizeTag("e1",       1)
       assertMapSizeTag("e2",       2)
       assertMapSizeTag("eb",      11)
