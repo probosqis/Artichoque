@@ -24,14 +24,19 @@ import kotlin.test.assertFails
 import kotlin.test.assertIs
 
 class DeserializerTest {
-   private inline fun <reified T> assertDeserializer(expected: Any?, serializedBytes: String) {
+   private fun deserialize(serializedBytes: String): Any? {
       val buffer = Buffer()
+
       serializedBytes
          .chunked(2)
          .map { it.toInt(16).toByte() }
          .forEach(buffer::writeByte)
 
-      val actual = deserialize(buffer)
+      return deserialize(buffer)
+   }
+
+   private inline fun <reified T> assertDeserializer(expected: Any?, serializedBytes: String) {
+      val actual = deserialize(serializedBytes)
       assertIs<T>(actual)
 
       @OptIn(ExperimentalUnsignedTypes::class)
@@ -464,6 +469,66 @@ class DeserializerTest {
          List(256) { 0 },
          "fd0100" + "0a".repeat(256)
       )
+   }
+
+   @Test
+   fun deserializeMap() {
+      assertDeserializer<Map<*, *>>(mapOf<Nothing, Nothing>(), "e0")
+      assertDeserializer<Map<*, *>>(mapOf<Int, String>(), "e0")
+      assertDeserializer<Map<*, *>>(mapOf(0 to ""), "e10a7b")
+      assertDeserializer<Map<*, *>>(mapOf("" to 0), "e17b0a")
+
+      fun assertMapSize(serializedBytesPrefix: String, entryCount: Int) {
+         val serializedBytes = buildString {
+            append(serializedBytesPrefix)
+            repeat (entryCount) { i ->
+               when {
+                  i == 1 -> append("0b")
+                  i == 2 -> append("0c")
+                  i == 3 -> append("0d")
+                  i == 4 -> append("0e")
+                  i == 5 -> append("0f")
+                  i <= 255 -> {
+                     append("10")
+                     append(
+                        i.toHexString(
+                           HexFormat {
+                              number {
+                                 removeLeadingZeros = true
+                                 minLength = 2
+                              }
+                           }
+                        )
+                     )
+                  }
+                  else -> {
+                     append("11")
+                     append(
+                        i.toHexString(
+                           HexFormat {
+                              number {
+                                 removeLeadingZeros = true
+                                 minLength = 4
+                              }
+                           }
+                        )
+                     )
+                  }
+               }
+               append("0a")
+            }
+         }
+
+         val map = deserialize(serializedBytes)
+         assertIs<Map<*, *>>(map)
+         assertEquals(map.size, entryCount)
+      }
+      assertMapSize("e1",       1)
+      assertMapSize("e2",       2)
+      assertMapSize("eb",      11)
+      assertMapSize("ec0c",    12)
+      assertMapSize("ecff",   255)
+      assertMapSize("ed0100", 256)
    }
 
    @Test

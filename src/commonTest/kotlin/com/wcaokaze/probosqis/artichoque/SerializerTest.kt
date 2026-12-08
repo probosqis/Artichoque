@@ -20,15 +20,19 @@ import kotlinx.io.Buffer
 import kotlinx.io.readByteArray
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class SerializerTest {
-   private fun assertSerializer(value: Any?, expectedBytes: String) {
+   private fun serialize(value: Any?): String {
       val buffer = Buffer()
       serialize(value, buffer)
+      return buffer.readByteArray().toHexString()
+   }
 
+   private fun assertSerializer(value: Any?, expectedBytes: String) {
       assertEquals(
          expectedBytes,
-         buffer.readByteArray().toHexString()
+         serialize(value)
       )
    }
 
@@ -444,6 +448,30 @@ class SerializerTest {
          List(256) { 0 },
          "fd0100" + "0a".repeat(256)
       )
+   }
+
+   @Test
+   fun serializeMap() {
+      assertSerializer(mapOf<Nothing, Nothing>(), "e0")
+      assertSerializer(mapOf<Int, String>(), "e0")
+      assertSerializer(mapOf(0 to ""), "e10a7b")
+      assertSerializer(mapOf("" to 0), "e17b0a")
+
+      fun assertMapSizeTag(expectedPrefix: String, entryCount: Int) {
+         val map = buildMap {
+            repeat (entryCount) { i ->
+               put(i, 0)
+            }
+         }
+         val serializedBytes = serialize(map)
+         assertTrue(serializedBytes.startsWith(expectedPrefix))
+      }
+      assertMapSizeTag("e1",       1)
+      assertMapSizeTag("e2",       2)
+      assertMapSizeTag("eb",      11)
+      assertMapSizeTag("ec0c",    12)
+      assertMapSizeTag("ecff",   255)
+      assertMapSizeTag("ed0100", 256)
    }
 
    @Test

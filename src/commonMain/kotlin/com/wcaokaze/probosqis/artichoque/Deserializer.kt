@@ -341,6 +341,24 @@ internal fun deserialize(source: Source): Any? {
                   deserialize(source)
                }
             }
+            0xe0 -> {
+               val tag = tag and 0x0f
+               val size = when {
+                  tag <= 11 -> tag
+                  tag == 12 -> source.read1ByteAsInt()
+                  tag == 13 -> source.read2BytesAsInt()
+                  tag == 14 -> source.read3BytesAsInt()
+                  else      -> source.readInt()
+               }
+
+               return buildMap {
+                  repeat (size) {
+                     val key   = deserialize(source)
+                     val value = deserialize(source)
+                     put(key, value)
+                  }
+               }
+            }
             else -> TODO()
          }
       }
