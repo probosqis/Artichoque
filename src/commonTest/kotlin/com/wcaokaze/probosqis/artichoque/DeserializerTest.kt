@@ -478,17 +478,24 @@ class DeserializerTest {
       assertDeserializer<Map<*, *>>(mapOf(0 to ""), "e10a7b")
       assertDeserializer<Map<*, *>>(mapOf("" to 0), "e17b0a")
 
-      fun assertMapSize(serializedBytesPrefix: String, entryCount: Int) {
+      fun assertMap(serializedBytesPrefix: String, entryCount: Int) {
+         val expected = buildMap {
+            repeat (entryCount) { i ->
+               put(i, 0)
+            }
+         }
+
          val serializedBytes = buildString {
             append(serializedBytesPrefix)
             repeat (entryCount) { i ->
                when {
+                  i == 0 -> append("0a")
                   i == 1 -> append("0b")
                   i == 2 -> append("0c")
                   i == 3 -> append("0d")
                   i == 4 -> append("0e")
                   i == 5 -> append("0f")
-                  i <= 255 -> {
+                  i <= 127 -> {
                      append("10")
                      append(
                         i.toHexString(
@@ -519,16 +526,14 @@ class DeserializerTest {
             }
          }
 
-         val map = deserialize(serializedBytes)
-         assertIs<Map<*, *>>(map)
-         assertEquals(map.size, entryCount)
+         assertDeserializer<Map<*, *>>(expected, serializedBytes)
       }
-      assertMapSize("e1",       1)
-      assertMapSize("e2",       2)
-      assertMapSize("eb",      11)
-      assertMapSize("ec0c",    12)
-      assertMapSize("ecff",   255)
-      assertMapSize("ed0100", 256)
+      assertMap("e1",       1)
+      assertMap("e2",       2)
+      assertMap("eb",      11)
+      assertMap("ec0c",    12)
+      assertMap("ecff",   255)
+      assertMap("ed0100", 256)
    }
 
    @Test
