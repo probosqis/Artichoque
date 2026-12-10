@@ -730,6 +730,34 @@ internal fun serialize(value: Any?, into: Sink) {
             serialize(v, into)
          }
       }
+      is Set<*> -> {
+         val size = value.size
+         when {
+            size <= 11 -> {
+               into.writeByte((0xd0 + size).toByte())
+            }
+            size <= 0xff -> {
+               into.writeUByte(0xdcU)
+               into.writeIntAs1Byte(size)
+            }
+            size <= 0xffff -> {
+               into.writeUByte(0xddU)
+               into.writeIntAs2Bytes(size)
+            }
+            size <= 0xffffff -> {
+               into.writeUByte(0xdeU)
+               into.writeIntAs3Bytes(size)
+            }
+            else -> {
+               into.writeUByte(0xdfU)
+               into.writeInt(size)
+            }
+         }
+
+         for (e in value) {
+            serialize(e, into)
+         }
+      }
       else -> TODO()
    }
 }

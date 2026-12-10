@@ -478,6 +478,33 @@ class SerializerTest {
    }
 
    @Test
+   fun serializeSet() {
+      assertSerializer(setOf<Nothing>(), "d0")
+      assertSerializer(setOf<Int>(), "d0")
+      assertSerializer(setOf(0), "d10a")
+      assertSerializer(setOf(""), "d17b")
+
+      fun assertSetSizeTag(expectedPrefix: String, entryCount: Int) {
+         val set = buildSet {
+            repeat (entryCount) { i ->
+               add(i)
+            }
+         }
+         val serializedBytes = serialize(set)
+         assertTrue(serializedBytes.startsWith(expectedPrefix))
+      }
+
+      // Setの要素は順不同であり、Iteratorの走査順次第でシリアライズ結果が変わる。
+      // そのためここではSetのサイズごとにタグが切り替わることの検証だけを行う。
+      assertSetSizeTag("d1",       1)
+      assertSetSizeTag("d2",       2)
+      assertSetSizeTag("db",      11)
+      assertSetSizeTag("dc0c",    12)
+      assertSetSizeTag("dcff",   255)
+      assertSetSizeTag("dd0100", 256)
+   }
+
+   @Test
    fun serializeSignedIntegerSequence() {
       fun assertIntSequenceSerializer(
          expectedBytes: String,

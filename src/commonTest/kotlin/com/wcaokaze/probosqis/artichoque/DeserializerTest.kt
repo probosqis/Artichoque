@@ -537,6 +537,70 @@ class DeserializerTest {
    }
 
    @Test
+   fun deserializeSet() {
+      assertDeserializer<Set<*>>(setOf<Nothing>(), "d0")
+      assertDeserializer<Set<*>>(setOf<Int>(), "d0")
+      assertDeserializer<Set<*>>(setOf(0), "d10a")
+      assertDeserializer<Set<*>>(setOf(""), "d17b")
+
+      fun assertSet(serializedBytesPrefix: String, entryCount: Int) {
+         val expected = buildSet {
+            repeat (entryCount) { i ->
+               add(i)
+            }
+         }
+
+         val serializedBytes = buildString {
+            append(serializedBytesPrefix)
+            repeat (entryCount) { i ->
+               when {
+                  i == 0 -> append("0a")
+                  i == 1 -> append("0b")
+                  i == 2 -> append("0c")
+                  i == 3 -> append("0d")
+                  i == 4 -> append("0e")
+                  i == 5 -> append("0f")
+                  i <= 127 -> {
+                     append("10")
+                     append(
+                        i.toHexString(
+                           HexFormat {
+                              number {
+                                 removeLeadingZeros = true
+                                 minLength = 2
+                              }
+                           }
+                        )
+                     )
+                  }
+                  else -> {
+                     append("11")
+                     append(
+                        i.toHexString(
+                           HexFormat {
+                              number {
+                                 removeLeadingZeros = true
+                                 minLength = 4
+                              }
+                           }
+                        )
+                     )
+                  }
+               }
+            }
+         }
+
+         assertDeserializer<Set<*>>(expected, serializedBytes)
+      }
+      assertSet("d1",       1)
+      assertSet("d2",       2)
+      assertSet("db",      11)
+      assertSet("dc0c",    12)
+      assertSet("dcff",   255)
+      assertSet("dd0100", 256)
+   }
+
+   @Test
    fun deserializeSignedIntegerSequence() {
       fun createBuffer(bytes: String) = Buffer().also {
          bytes

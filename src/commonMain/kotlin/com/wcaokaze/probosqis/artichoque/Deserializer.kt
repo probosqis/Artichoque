@@ -359,6 +359,23 @@ internal fun deserialize(source: Source): Any? {
                   }
                }
             }
+            0xd0 -> {
+               val tag = tag and 0x0f
+               val size = when {
+                  tag <= 11 -> tag
+                  tag == 12 -> source.read1ByteAsInt()
+                  tag == 13 -> source.read2BytesAsInt()
+                  tag == 14 -> source.read3BytesAsInt()
+                  else      -> source.readInt()
+               }
+
+               return buildSet {
+                  repeat (size) {
+                     val value = deserialize(source)
+                     add(value)
+                  }
+               }
+            }
             else -> TODO()
          }
       }
