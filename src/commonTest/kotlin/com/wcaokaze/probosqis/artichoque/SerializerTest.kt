@@ -20,15 +20,19 @@ import kotlinx.io.Buffer
 import kotlinx.io.readByteArray
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class SerializerTest {
-   private fun assertSerializer(value: Any?, expectedBytes: String) {
+   private fun serialize(value: Any?): String {
       val buffer = Buffer()
       serialize(value, buffer)
+      return buffer.readByteArray().toHexString()
+   }
 
+   private fun assertSerializer(value: Any?, expectedBytes: String) {
       assertEquals(
          expectedBytes,
-         buffer.readByteArray().toHexString()
+         serialize(value)
       )
    }
 
@@ -423,6 +427,81 @@ class SerializerTest {
          "\u0000".repeat(256),
          "7d0100" + "00".repeat(256)
       )
+   }
+
+   @Test
+   fun serializeList() {
+      assertSerializer(listOf<Nothing>(), "f0")
+      assertSerializer(listOf<Int>(), "f0")
+      assertSerializer(listOf(0), "f10a")
+      assertSerializer(listOf(""), "f17b")
+      assertSerializer(listOf(0, "", null, 255UL), "f40a7b0037ff")
+      assertSerializer(
+         listOf(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12),
+         "fc0c0b0c0d0e0f1006100710081009100a100b100c"
+      )
+      assertSerializer(
+         List(255) { 0 },
+         "fcff" + "0a".repeat(255)
+      )
+      assertSerializer(
+         List(256) { 0 },
+         "fd0100" + "0a".repeat(256)
+      )
+   }
+
+   @Test
+   fun serializeMap() {
+      assertSerializer(mapOf<Nothing, Nothing>(), "e0")
+      assertSerializer(mapOf<Int, String>(), "e0")
+      assertSerializer(mapOf(0 to ""), "e10a7b")
+      assertSerializer(mapOf("" to 0), "e17b0a")
+
+      fun assertMapSizeTag(expectedPrefix: String, entryCount: Int) {
+         val map = buildMap {
+            repeat (entryCount) { i ->
+               put(i, 0)
+            }
+         }
+         val serializedBytes = serialize(map)
+         assertTrue(serializedBytes.startsWith(expectedPrefix))
+      }
+
+      // Mapの要素は順不同であり、Iteratorの走査順次第でシリアライズ結果が変わる。
+      // そのためここではMapのサイズごとにタグが切り替わることの検証だけを行う。
+      assertMapSizeTag("e1",       1)
+      assertMapSizeTag("e2",       2)
+      assertMapSizeTag("eb",      11)
+      assertMapSizeTag("ec0c",    12)
+      assertMapSizeTag("ecff",   255)
+      assertMapSizeTag("ed0100", 256)
+   }
+
+   @Test
+   fun serializeSet() {
+      assertSerializer(setOf<Nothing>(), "d0")
+      assertSerializer(setOf<Int>(), "d0")
+      assertSerializer(setOf(0), "d10a")
+      assertSerializer(setOf(""), "d17b")
+
+      fun assertSetSizeTag(expectedPrefix: String, entryCount: Int) {
+         val set = buildSet {
+            repeat (entryCount) { i ->
+               add(i)
+            }
+         }
+         val serializedBytes = serialize(set)
+         assertTrue(serializedBytes.startsWith(expectedPrefix))
+      }
+
+      // Setの要素は順不同であり、Iteratorの走査順次第でシリアライズ結果が変わる。
+      // そのためここではSetのサイズごとにタグが切り替わることの検証だけを行う。
+      assertSetSizeTag("d1",       1)
+      assertSetSizeTag("d2",       2)
+      assertSetSizeTag("db",      11)
+      assertSetSizeTag("dc0c",    12)
+      assertSetSizeTag("dcff",   255)
+      assertSetSizeTag("dd0100", 256)
    }
 
    @Test

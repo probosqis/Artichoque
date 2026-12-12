@@ -24,14 +24,19 @@ import kotlin.test.assertFails
 import kotlin.test.assertIs
 
 class DeserializerTest {
-   private inline fun <reified T> assertDeserializer(expected: Any?, serializedBytes: String) {
+   private fun deserialize(serializedBytes: String): Any? {
       val buffer = Buffer()
+
       serializedBytes
          .chunked(2)
          .map { it.toInt(16).toByte() }
          .forEach(buffer::writeByte)
 
-      val actual = deserialize(buffer)
+      return deserialize(buffer)
+   }
+
+   private inline fun <reified T> assertDeserializer(expected: Any?, serializedBytes: String) {
+      val actual = deserialize(serializedBytes)
       assertIs<T>(actual)
 
       @OptIn(ExperimentalUnsignedTypes::class)
@@ -443,6 +448,156 @@ class DeserializerTest {
          "\u0000".repeat(256),
          "7d0100" + "00".repeat(256)
       )
+   }
+
+   @Test
+   fun deserializeList() {
+      assertDeserializer<List<*>>(listOf<Nothing>(), "f0")
+      assertDeserializer<List<*>>(listOf<Int>(), "f0")
+      assertDeserializer<List<*>>(listOf(0), "f10a")
+      assertDeserializer<List<*>>(listOf(""), "f17b")
+      assertDeserializer<List<*>>(listOf(0, "", null, 255UL), "f40a7b0037ff")
+      assertDeserializer<List<*>>(
+         listOf(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12),
+         "fc0c0b0c0d0e0f1006100710081009100a100b100c"
+      )
+      assertDeserializer<List<*>>(
+         List(255) { 0 },
+         "fcff" + "0a".repeat(255)
+      )
+      assertDeserializer<List<*>>(
+         List(256) { 0 },
+         "fd0100" + "0a".repeat(256)
+      )
+   }
+
+   @Test
+   fun deserializeMap() {
+      assertDeserializer<Map<*, *>>(mapOf<Nothing, Nothing>(), "e0")
+      assertDeserializer<Map<*, *>>(mapOf<Int, String>(), "e0")
+      assertDeserializer<Map<*, *>>(mapOf(0 to ""), "e10a7b")
+      assertDeserializer<Map<*, *>>(mapOf("" to 0), "e17b0a")
+
+      fun assertMap(serializedBytesPrefix: String, entryCount: Int) {
+         val expected = buildMap {
+            repeat (entryCount) { i ->
+               put(i, 0)
+            }
+         }
+
+         val serializedBytes = buildString {
+            append(serializedBytesPrefix)
+            repeat (entryCount) { i ->
+               when {
+                  i == 0 -> append("0a")
+                  i == 1 -> append("0b")
+                  i == 2 -> append("0c")
+                  i == 3 -> append("0d")
+                  i == 4 -> append("0e")
+                  i == 5 -> append("0f")
+                  i <= 127 -> {
+                     append("10")
+                     append(
+                        i.toHexString(
+                           HexFormat {
+                              number {
+                                 removeLeadingZeros = true
+                                 minLength = 2
+                              }
+                           }
+                        )
+                     )
+                  }
+                  else -> {
+                     append("11")
+                     append(
+                        i.toHexString(
+                           HexFormat {
+                              number {
+                                 removeLeadingZeros = true
+                                 minLength = 4
+                              }
+                           }
+                        )
+                     )
+                  }
+               }
+               append("0a")
+            }
+         }
+
+         assertDeserializer<Map<*, *>>(expected, serializedBytes)
+      }
+      assertMap("e1",       1)
+      assertMap("e2",       2)
+      assertMap("eb",      11)
+      assertMap("ec0c",    12)
+      assertMap("ecff",   255)
+      assertMap("ed0100", 256)
+   }
+
+   @Test
+   fun deserializeSet() {
+      assertDeserializer<Set<*>>(setOf<Nothing>(), "d0")
+      assertDeserializer<Set<*>>(setOf<Int>(), "d0")
+      assertDeserializer<Set<*>>(setOf(0), "d10a")
+      assertDeserializer<Set<*>>(setOf(""), "d17b")
+
+      fun assertSet(serializedBytesPrefix: String, entryCount: Int) {
+         val expected = buildSet {
+            repeat (entryCount) { i ->
+               add(i)
+            }
+         }
+
+         val serializedBytes = buildString {
+            append(serializedBytesPrefix)
+            repeat (entryCount) { i ->
+               when {
+                  i == 0 -> append("0a")
+                  i == 1 -> append("0b")
+                  i == 2 -> append("0c")
+                  i == 3 -> append("0d")
+                  i == 4 -> append("0e")
+                  i == 5 -> append("0f")
+                  i <= 127 -> {
+                     append("10")
+                     append(
+                        i.toHexString(
+                           HexFormat {
+                              number {
+                                 removeLeadingZeros = true
+                                 minLength = 2
+                              }
+                           }
+                        )
+                     )
+                  }
+                  else -> {
+                     append("11")
+                     append(
+                        i.toHexString(
+                           HexFormat {
+                              number {
+                                 removeLeadingZeros = true
+                                 minLength = 4
+                              }
+                           }
+                        )
+                     )
+                  }
+               }
+            }
+         }
+
+         assertDeserializer<Set<*>>(expected, serializedBytes)
+      }
+      assertSet("d1",       1)
+      assertSet("d2",       2)
+      assertSet("db",      11)
+      assertSet("dc0c",    12)
+      assertSet("dcff",   255)
+      assertSet("dd0100", 256)
    }
 
    @Test
