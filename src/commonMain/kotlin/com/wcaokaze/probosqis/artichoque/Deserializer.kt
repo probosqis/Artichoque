@@ -29,7 +29,7 @@ import kotlin.experimental.inv
 import kotlin.math.ceil
 
 internal fun deserialize(source: Source): Any? {
-   val tag = source.readByte().toInt()
+   val tag = source.readUByte().toInt()
    @OptIn(ExperimentalUnsignedTypes::class)
    when (tag) {
       0x00 -> return null
@@ -324,6 +324,9 @@ internal fun deserialize(source: Source): Any? {
          val chars = source.readCharArraySequence(size)
          return String(chars)
       }
+      0x82 -> {
+         return source.readSerializable()
+      }
       else -> {
          // バイトコード上でLOOKUPSWITCHになるので別のwhenに分けて実装する
          when (tag and 0xf0) {
@@ -480,6 +483,8 @@ private fun Source.readULongArraySequence(elementCount: Int): ULongArray {
       readUnsignedLongSequenceValue()
    }
 }
+
+internal expect fun Source.readSerializable(): Any
 
 internal fun Source.readSignedIntSequenceValue(): Int {
    val firstByte = readByte()

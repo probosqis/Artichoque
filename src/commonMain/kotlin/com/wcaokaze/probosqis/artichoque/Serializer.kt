@@ -758,6 +758,10 @@ internal fun serialize(value: Any?, into: Sink) {
             serialize(e, into)
          }
       }
+      is JavaIoSerializable -> {
+         into.writeUByte(0x82U)
+         into.writeSerializable(value)
+      }
       else -> TODO()
    }
 }
@@ -907,6 +911,8 @@ private fun Sink.writeULongArraySequence(value: ULongArray) {
       writeUnsignedLongSequenceValue(v)
    }
 }
+
+internal expect fun Sink.writeSerializable(value: JavaIoSerializable)
 
 internal fun Sink.writeSignedIntSequenceValue(value: Int) {
    when {

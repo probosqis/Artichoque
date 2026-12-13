@@ -16,5 +16,27 @@
 
 package com.wcaokaze.probosqis.artichoque
 
+import kotlinx.io.Buffer
+import java.io.Serializable
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
 class JvmSerializerTest {
+   private data class SerializableImpl(
+      val a: Int,
+      val b: String,
+   ) : Serializable
+
+   @Test
+   fun serializeSerializable() {
+      val buffer = Buffer()
+
+      val originValue = SerializableImpl(0, "A")
+      serialize(originValue, buffer)
+
+      assertEquals(0x82.toByte(), buffer[0])
+
+      val deserializedValue = deserialize(buffer)
+      assertEquals(originValue, deserializedValue)
+   }
 }
