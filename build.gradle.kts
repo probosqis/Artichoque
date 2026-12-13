@@ -77,7 +77,7 @@ kotlin {
       }
 
       named("desktopTest") {
-         dependsOn(named("jvmAndroidMain").get())
+         dependsOn(named("jvmAndroidTest").get())
 
          dependencies {
             implementation(compose.desktop.uiTestJUnit4)
