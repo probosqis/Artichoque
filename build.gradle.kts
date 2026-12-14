@@ -27,6 +27,10 @@ kotlin {
 
    jvmToolchain(17)
 
+   compilerOptions {
+      freeCompilerArgs.add("-Xexpect-actual-classes")
+   }
+
    sourceSets {
       commonMain.dependencies {
          implementation(libs.kotlinx.io)
@@ -37,18 +41,48 @@ kotlin {
          implementation(libs.kotlin.test.junit)
       }
 
-      androidMain.dependencies {
+      create("jvmAndroidMain") {
+         dependsOn(commonMain.get())
+
+         dependencies {
+         }
       }
 
-      androidUnitTest.dependencies {
+      create("jvmAndroidTest") {
+         dependsOn(commonTest.get())
+
+         dependencies {
+         }
       }
 
-      named("desktopMain").dependencies {
+      androidMain {
+         dependsOn(named("jvmAndroidMain").get())
+
+         dependencies {
+         }
       }
 
-      named("desktopTest").dependencies {
-         implementation(compose.desktop.uiTestJUnit4)
-         implementation(compose.desktop.currentOs)
+      androidUnitTest {
+         dependsOn(named("jvmAndroidTest").get())
+
+         dependencies {
+         }
+      }
+
+      named("desktopMain") {
+         dependsOn(named("jvmAndroidMain").get())
+
+         dependencies {
+         }
+      }
+
+      named("desktopTest") {
+         dependsOn(named("jvmAndroidTest").get())
+
+         dependencies {
+            implementation(compose.desktop.uiTestJUnit4)
+            implementation(compose.desktop.currentOs)
+         }
       }
    }
 }
