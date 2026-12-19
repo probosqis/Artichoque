@@ -66,6 +66,7 @@ kotlin {
          dependsOn(named("jvmAndroidTest").get())
 
          dependencies {
+            implementation(libs.robolectric)
          }
       }
 
@@ -91,4 +92,14 @@ android {
    namespace = "com.wcaokaze.probosqis.artichoque"
 
    compileSdk = 35
+
+   defaultConfig {
+      minSdk = 21
+   }
+
+   testOptions {
+      unitTests {
+         isIncludeAndroidResources = true
+      }
+   }
 }
