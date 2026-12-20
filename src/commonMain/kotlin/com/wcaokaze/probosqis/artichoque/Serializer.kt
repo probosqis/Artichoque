@@ -758,6 +758,14 @@ internal fun serialize(value: Any?, into: Sink) {
             serialize(e, into)
          }
       }
+      is AndroidOsBundle -> {
+         into.writeUByte(0x80U)
+         into.writeBundle(value)
+      }
+      is AndroidOsParcelable -> {
+         into.writeUByte(0x81U)
+         into.writeParcelable(value)
+      }
       is JavaIoSerializable -> {
          into.writeUByte(0x82U)
          into.writeSerializable(value)
@@ -912,6 +920,8 @@ private fun Sink.writeULongArraySequence(value: ULongArray) {
    }
 }
 
+internal expect fun Sink.writeBundle(value: AndroidOsBundle)
+internal expect fun Sink.writeParcelable(value: AndroidOsParcelable)
 internal expect fun Sink.writeSerializable(value: JavaIoSerializable)
 
 internal fun Sink.writeSignedIntSequenceValue(value: Int) {
