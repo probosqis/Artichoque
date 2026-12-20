@@ -16,9 +16,32 @@
 
 package com.wcaokaze.probosqis.artichoque
 
+import android.os.Parcelable
+import kotlinx.io.Buffer
+import kotlinx.parcelize.Parcelize
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 @RunWith(RobolectricTestRunner::class)
 class AndroidSerializerTest {
+   @Parcelize
+   data class ParcelableImpl(
+      val a: Int,
+      val b: String,
+   ) : Parcelable
+
+   @Test
+   fun serializeParcelable() {
+      val buffer = Buffer()
+
+      val originValue = ParcelableImpl(0, "A")
+      serialize(originValue, buffer)
+
+      assertEquals(0x81.toByte(), buffer[0])
+
+      val deserializedValue = deserialize(buffer)
+      assertEquals(originValue, deserializedValue)
+   }
 }

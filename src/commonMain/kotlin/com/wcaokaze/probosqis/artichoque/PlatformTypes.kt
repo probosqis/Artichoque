@@ -16,4 +16,6 @@
 
 package com.wcaokaze.probosqis.artichoque
 
+internal expect interface AndroidOsParcelable
 expect interface JavaIoSerializable
+internal expect abstract class JavaLangClassLoader

@@ -324,6 +324,9 @@ internal fun deserialize(source: Source): Any? {
          val chars = source.readCharArraySequence(size)
          return String(chars)
       }
+      0x81 -> {
+         return source.readParcelable()
+      }
       0x82 -> {
          return source.readSerializable()
       }
@@ -483,6 +486,10 @@ private fun Source.readULongArraySequence(elementCount: Int): ULongArray {
       readUnsignedLongSequenceValue()
    }
 }
+
+internal expect fun Source.readParcelable(
+   classLoader: JavaLangClassLoader? = null
+): AndroidOsParcelable?
 
 internal expect fun Source.readSerializable(): Any
 

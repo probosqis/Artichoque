@@ -17,3 +17,4 @@
 package com.wcaokaze.probosqis.artichoque
 
 actual typealias JavaIoSerializable = java.io.Serializable
+internal actual typealias JavaLangClassLoader = ClassLoader
