@@ -16,4 +16,5 @@
 
 package com.wcaokaze.probosqis.artichoque
 
+internal actual typealias AndroidOsBundle = android.os.Bundle
 internal actual typealias AndroidOsParcelable = android.os.Parcelable

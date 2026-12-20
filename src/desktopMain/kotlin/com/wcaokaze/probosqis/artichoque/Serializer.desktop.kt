@@ -18,4 +18,5 @@ package com.wcaokaze.probosqis.artichoque
 
 import kotlinx.io.Sink
 
+internal actual fun Sink.writeBundle(value: AndroidOsBundle) {}
 internal actual fun Sink.writeParcelable(value: AndroidOsParcelable) {}

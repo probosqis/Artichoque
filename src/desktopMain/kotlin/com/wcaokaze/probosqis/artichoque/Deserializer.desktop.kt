@@ -18,6 +18,12 @@ package com.wcaokaze.probosqis.artichoque
 
 import kotlinx.io.Source
 
+internal actual fun Source.readBundle(
+   classLoader: ClassLoader?
+): AndroidOsBundle {
+   throw NotImplementedError()
+}
+
 internal actual fun Source.readParcelable(
    classLoader: ClassLoader?
 ): AndroidOsParcelable? {

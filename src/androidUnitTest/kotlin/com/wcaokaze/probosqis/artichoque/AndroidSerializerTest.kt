@@ -16,6 +16,7 @@
 
 package com.wcaokaze.probosqis.artichoque
 
+import android.os.Bundle
 import android.os.Parcelable
 import kotlinx.io.Buffer
 import kotlinx.parcelize.Parcelize
@@ -23,6 +24,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 
 @RunWith(RobolectricTestRunner::class)
 class AndroidSerializerTest {
@@ -31,6 +33,28 @@ class AndroidSerializerTest {
       val a: Int,
       val b: String,
    ) : Parcelable
+
+   @Test
+   fun serializeBundle() {
+      val buffer = Buffer()
+
+      val originValue = Bundle()
+      originValue.putInt("c", 3)
+      originValue.putString("d", "d")
+      originValue.putParcelable("e", ParcelableImpl(0, "A"))
+
+      serialize(originValue, buffer)
+
+      assertEquals(0x80.toByte(), buffer[0])
+
+      val deserializedValue = deserialize(buffer)
+      assertIs<Bundle>(deserializedValue)
+      assertEquals(originValue.keySet(), deserializedValue.keySet())
+      for (key in originValue.keySet()) {
+         @Suppress("Deprecation")
+         assertEquals(originValue.get(key), deserializedValue.get(key))
+      }
+   }
 
    @Test
    fun serializeParcelable() {

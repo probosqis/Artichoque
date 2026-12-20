@@ -16,4 +16,5 @@
 
 package com.wcaokaze.probosqis.artichoque
 
+internal actual class AndroidOsBundle
 internal actual interface AndroidOsParcelable

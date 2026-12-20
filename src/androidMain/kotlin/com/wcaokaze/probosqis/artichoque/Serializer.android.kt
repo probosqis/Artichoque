@@ -16,9 +16,23 @@
 
 package com.wcaokaze.probosqis.artichoque
 
+import android.os.Bundle
 import android.os.Parcel
 import android.os.Parcelable
 import kotlinx.io.Sink
+
+internal actual fun Sink.writeBundle(value: Bundle) {
+   val parcel = Parcel.obtain()
+   val serializedBytes = try {
+      value.writeToParcel(parcel, /* flags = */ 0)
+      parcel.marshall()
+   } finally {
+      parcel.recycle()
+   }
+
+   writeInt(serializedBytes.size)
+   write(serializedBytes)
+}
 
 internal actual fun Sink.writeParcelable(value: Parcelable) {
    val parcel = Parcel.obtain()

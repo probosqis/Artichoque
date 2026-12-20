@@ -16,10 +16,32 @@
 
 package com.wcaokaze.probosqis.artichoque
 
+import android.os.Bundle
 import android.os.Parcel
 import android.os.Parcelable
 import kotlinx.io.Source
 import kotlinx.io.readByteArray
+
+internal actual fun Source.readBundle(classLoader: ClassLoader?): Bundle {
+   val size = readInt()
+   val serializedBytes = readByteArray(size)
+
+   val parcel = Parcel.obtain()
+   try {
+      parcel.unmarshall(serializedBytes, /* offset = */ 0, size)
+      parcel.setDataPosition(0)
+
+      val bundle = Bundle.CREATOR.createFromParcel(parcel)
+
+      if (classLoader != null) {
+         bundle.classLoader = classLoader
+      }
+
+      return bundle
+   } finally {
+      parcel.recycle()
+   }
+}
 
 internal actual fun Source.readParcelable(
    classLoader: ClassLoader?
